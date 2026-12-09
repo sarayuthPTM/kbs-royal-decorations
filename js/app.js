@@ -400,7 +400,12 @@
       els.currentTierName.textContent = 'ยังไม่ได้รับเครื่องราชอิสริยาภรณ์';
     }
 
-    if (res.targetDec) {
+    if (res.status === 'max_reached' && res.currentDec) {
+      els.targetRibbonBox.innerHTML = DATA.renderRibbonSVG(res.currentDec.code, 'md');
+      els.targetTierCode.textContent = res.currentDec.code;
+      els.targetTierName.textContent = 'ถึงเกณฑ์สูงสุดของตำแหน่งแล้ว';
+      els.targetFullTitle.textContent = 'ได้รับถึงเกณฑ์สูงสุดของตำแหน่งแล้ว (เพดานตำแหน่ง: ' + res.position.maxCode + ')';
+    } else if (res.targetDec) {
       els.targetRibbonBox.innerHTML = DATA.renderRibbonSVG(res.targetDec.code, 'md');
       els.targetTierCode.textContent = res.targetDec.code;
       els.targetTierName.textContent = res.targetDec.classLabel;
@@ -847,6 +852,7 @@
     if (mode === 'reference') {
       renderRefTab(activeRefTab);
     }
+    document.body.classList.toggle('printing-batch', mode === 'batch');
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }
 
@@ -899,12 +905,13 @@
   function loadEmployeeSample() {
     clearFieldErrors();
     populatePositions('account26', 'a26_2');
-    els.startDate.value = '2021-05-01';
-    els.positionDate.value = '2021-05-01';
+    els.startDate.value = '2016-05-01'; // 1 พ.ค. 2559 (ครบ 5 ปีก่อนได้ บ.ช. ปี 2565)
+    els.positionDate.value = '2016-05-01';
     els.salary.value = '';
     els.salaryDate.value = '';
     els.currentTier.value = 'บ.ช.';
-    els.lastGrantDate.value = '2022-07-28';
+    els.lastGrantDate.value = '2022-07-28'; // ได้ บ.ช. ปี 2565 -> ครบ 5 ปีขอ จ.ม. ปี 2570
+    els.checkYear.value = String(getDefaultCheckYearBE());
     els.birthDate.value = '';
     els.retireYear.value = '';
     els.disciplinePenalty.value = '0';
@@ -970,7 +977,7 @@
       'ตำแหน่ง/วิทยฐานะ: ' + r.position.shortLabel,
       'รอบปีที่ตรวจสอบ: พ.ศ. ' + r.checkYearBE + ' (อายุงานถึง 28 พ.ค.: ' + r.serviceDiffText + ')',
       'ชั้นตราปัจจุบัน: ' + (r.currentDec ? r.currentDec.name + ' (' + r.currentDec.code + ')' : 'ยังไม่ได้รับ'),
-      'ชั้นตราเป้าหมายถัดไป: ' + (r.targetDec ? r.targetDec.name + ' (' + r.targetDec.code + ')' : '-'),
+      'ชั้นตราเป้าหมายถัดไป: ' + (r.status === 'max_reached' ? 'ได้รับถึงเกณฑ์สูงสุดของตำแหน่งแล้ว' : (r.targetDec ? r.targetDec.name + ' (' + r.targetDec.code + ')' : '-')),
       'ผลการวิเคราะห์: ' + r.statusTitle,
     ];
     if (r.jumpOption) {

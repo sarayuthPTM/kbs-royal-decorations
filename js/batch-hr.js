@@ -26,8 +26,14 @@
       return pad4(yD) + '-' + pad2(val.getMonth() + 1) + '-' + pad2(val.getDate());
     }
 
-    // Excel serial date number (เช่น 43600)
-    if (typeof val === 'number' && val > 1000 && val < 100000) {
+    // กรณีผู้ใช้พิมพ์ปี พ.ศ. หรือ ค.ศ. 4 หลักเป็นตัวเลขใน Excel (เช่น 2567 หรือ 2024)
+    if (typeof val === 'number' && Number.isInteger(val) && val >= 1900 && val <= 2700) {
+      var yNum = val > 2400 ? val - 543 : val;
+      return pad4(yNum) + '-07-28';
+    }
+
+    // Excel serial date number (ช่วงปี 1927–2173 คือ 10000..100000)
+    if (typeof val === 'number' && val >= 10000 && val < 100000) {
       var utcDays = Math.floor(val - 25569);
       var dt = new Date(utcDays * 86400 * 1000);
       if (!isNaN(dt.getTime())) {
@@ -89,20 +95,28 @@
     return dt.getFullYear() === y && dt.getMonth() === m - 1 && dt.getDate() === d;
   }
 
+  function normalizeThaiDigits(str) {
+    var thaiDigits = '๐๑๒๓๔๕๖๗๘๙';
+    return String(str || '').replace(/[๐-๙]/g, function (ch) {
+      return String(thaiDigits.indexOf(ch));
+    });
+  }
+
   /**
    * แปลงข้อความประเภทบุคลากรและระดับตำแหน่งจากไฟล์ Excel/CSV เป็นรหัสมาตรฐานของระบบ
    */
   function resolveAccountAndPosition(accountRaw, positionRaw) {
-    var accStr = String(accountRaw || '').trim().toLowerCase();
-    var posStr = String(positionRaw || '').trim();
+    var accStr = normalizeThaiDigits(accountRaw).trim().toLowerCase();
+    var posStr = normalizeThaiDigits(positionRaw).trim();
     var posLower = posStr.toLowerCase();
+    var posCompact = posLower.replace(/\s+/g, '');
 
     var accountId = 'account16';
     if (
       accStr.indexOf('26') !== -1 ||
-      accStr.indexOf('๒๖') !== -1 ||
       accStr.indexOf('พนักงาน') !== -1 ||
-      accStr === 'account26'
+      accStr === 'account26' ||
+      (!accStr && (posStr.indexOf('พนักงานราชการ') !== -1 || posStr.indexOf('กลุ่มงาน') !== -1))
     ) {
       accountId = 'account26';
     }
@@ -120,37 +134,59 @@
       return { accountId: accountId, positionId: acc.positions[seqNum - 1].id };
     }
 
-    // 3. จับคู่คำสำคัญภาษาไทย
+    // 3. จับคู่คำสำคัญภาษาไทย (รองรับทั้งเลขไทย-อารบิก และช่องว่าง)
     if (accountId === 'account16') {
-      if (posStr.indexOf('15,600') !== -1 || posStr.indexOf('15600') !== -1) {
+      if (posCompact.indexOf('15,600') !== -1 || posCompact.indexOf('15600') !== -1) {
         return { accountId: 'account16', positionId: 'a16_7' };
       }
-      if (posStr.indexOf('เชี่ยวชาญพิเศษ') !== -1 || posStr.indexOf('คศ.5') !== -1 || posStr.indexOf('คศ. 5') !== -1 || posStr.indexOf('คศ.๕') !== -1) {
+      if (posCompact.indexOf('เชี่ยวชาญพิเศษ') !== -1 || posCompact.indexOf('คศ.5') !== -1 || posCompact.indexOf('ค.ศ.5') !== -1) {
         return { accountId: 'account16', positionId: 'a16_6' };
       }
-      if (posStr.indexOf('เชี่ยวชาญ') !== -1 || posStr.indexOf('คศ.4') !== -1 || posStr.indexOf('คศ. 4') !== -1 || posStr.indexOf('คศ.๔') !== -1) {
+      if (posCompact.indexOf('เชี่ยวชาญ') !== -1 || posCompact.indexOf('คศ.4') !== -1 || posCompact.indexOf('ค.ศ.4') !== -1) {
         return { accountId: 'account16', positionId: 'a16_5' };
       }
-      if (
-        (posStr.indexOf('ผอ.') !== -1 || posStr.indexOf('ผู้อำนวยการสถานศึกษา') !== -1 || posStr.indexOf('ผู้บริหารการศึกษา') !== -1) &&
-        posStr.indexOf('รอง') === -1
-      ) {
+
+      var isChamnarnPiset =
+        posCompact.indexOf('ชำนาญการพิเศษ') !== -1 ||
+        posCompact.indexOf('คศ.3') !== -1 ||
+        posCompact.indexOf('ค.ศ.3') !== -1;
+
+      var isDeputySchool =
+        posCompact.indexOf('รองผอ.สถานศึกษา') !== -1 ||
+        posCompact.indexOf('รองผู้อำนวยการสถานศึกษา') !== -1 ||
+        posCompact.indexOf('รองผอ.โรงเรียน') !== -1 ||
+        posCompact.indexOf('รองผู้อำนวยการโรงเรียน') !== -1 ||
+        (posCompact.indexOf('รอง') !== -1 && posCompact.indexOf('ผู้บริหารการศึกษา') === -1 && posCompact.indexOf('สพท') === -1);
+
+      var isSchoolDirectorOrEduAdmin =
+        posCompact.indexOf('ผู้บริหารการศึกษา') !== -1 ||
+        posCompact.indexOf('ผอ.สพท') !== -1 ||
+        (!isDeputySchool && (
+          posCompact.indexOf('ผู้อำนวยการสถานศึกษา') !== -1 ||
+          posCompact.indexOf('ผู้อำนวยการโรงเรียน') !== -1 ||
+          posCompact.indexOf('ผอ.สถานศึกษา') !== -1 ||
+          posCompact.indexOf('ผอ.โรงเรียน') !== -1 ||
+          posCompact.indexOf('ผอ.') !== -1
+        ));
+
+      // ลำดับที่ 4 ต้องเป็นวิทยฐานะชำนาญการพิเศษ (คศ.3) เท่านั้น หากเป็น ผอ.ชำนาญการ (คศ.2) ให้ไปลำดับที่ 2!
+      if (isChamnarnPiset && isSchoolDirectorOrEduAdmin) {
         return { accountId: 'account16', positionId: 'a16_4' };
       }
-      if (posStr.indexOf('ชำนาญการพิเศษ') !== -1 || posStr.indexOf('คศ.3') !== -1 || posStr.indexOf('คศ. 3') !== -1 || posStr.indexOf('คศ.๓') !== -1) {
+      if (isChamnarnPiset) {
         return { accountId: 'account16', positionId: 'a16_3' };
       }
-      if (posStr.indexOf('ชำนาญการ') !== -1 || posStr.indexOf('คศ.2') !== -1 || posStr.indexOf('คศ. 2') !== -1 || posStr.indexOf('คศ.๒') !== -1) {
+      if (posCompact.indexOf('ชำนาญการ') !== -1 || posCompact.indexOf('คศ.2') !== -1 || posCompact.indexOf('ค.ศ.2') !== -1) {
         return { accountId: 'account16', positionId: 'a16_2' };
       }
       return { accountId: 'account16', positionId: 'a16_1' };
     } else {
-      if (posStr.indexOf('สากล') !== -1) return { accountId: 'account26', positionId: 'a26_7' };
-      if (posStr.indexOf('ระดับประเทศ') !== -1) return { accountId: 'account26', positionId: 'a26_6' };
-      if (posStr.indexOf('เชี่ยวชาญพิเศษ') !== -1) return { accountId: 'account26', positionId: 'a26_5' };
-      if (posStr.indexOf('เชี่ยวชาญเฉพาะ') !== -1) return { accountId: 'account26', positionId: 'a26_4' };
-      if (posStr.indexOf('วิชาชีพเฉพาะ') !== -1) return { accountId: 'account26', positionId: 'a26_3' };
-      if (posStr.indexOf('บริหารทั่วไป') !== -1 || posStr.indexOf('ครูผู้สอน') !== -1 || posStr.indexOf('ครู') !== -1) {
+      if (posCompact.indexOf('สากล') !== -1) return { accountId: 'account26', positionId: 'a26_7' };
+      if (posCompact.indexOf('ระดับประเทศ') !== -1) return { accountId: 'account26', positionId: 'a26_6' };
+      if (posCompact.indexOf('เชี่ยวชาญพิเศษ') !== -1) return { accountId: 'account26', positionId: 'a26_5' };
+      if (posCompact.indexOf('เชี่ยวชาญเฉพาะ') !== -1) return { accountId: 'account26', positionId: 'a26_4' };
+      if (posCompact.indexOf('วิชาชีพเฉพาะ') !== -1) return { accountId: 'account26', positionId: 'a26_3' };
+      if (posCompact.indexOf('บริหารทั่วไป') !== -1 || posCompact.indexOf('ครูผู้สอน') !== -1 || posCompact.indexOf('ครู') !== -1) {
         return { accountId: 'account26', positionId: 'a26_2' };
       }
       return { accountId: 'account26', positionId: 'a26_1' };
@@ -164,10 +200,18 @@
     }
     var direct = DATA.getDecorationByCode(s);
     if (direct) return direct.code;
-    // ตัดช่องว่างแล้วลองจับคู่
+    // ตัดช่องว่างและจุดท้ายเพื่อให้จับคู่ได้แม้ผู้ใช้พิมพ์ขาดจุด เช่น "ต.ม" หรือ "ท.ช"
     var compact = s.replace(/\s+/g, '');
+    var withDot = compact.endsWith('.') ? compact : compact + '.';
+    var noDots = compact.replace(/\./g, '');
     var found = DATA.DECORATIONS.find(function (d) {
-      return d.code === compact || d.name === s || s.indexOf(d.code) !== -1;
+      return (
+        d.code === compact ||
+        d.code === withDot ||
+        d.code.replace(/\./g, '') === noDots ||
+        d.name === s ||
+        s.indexOf(d.code) !== -1
+      );
     });
     return found ? found.code : 'NONE';
   }
@@ -698,10 +742,12 @@
           'ชั้นตราเดิม': r.currentDec ? r.currentDec.code : 'ยังไม่ได้รับ',
           'ชั้นตราเป้าหมาย/ที่เสนอขอ': r.status === 'max_reached' ? '-' : (r.targetDec ? r.targetDec.code : '-'),
           'ชื่อเต็มชั้นตราเป้าหมาย': r.status === 'max_reached' ? 'ได้รับสูงสุดแล้ว' : (r.targetDec ? r.targetDec.name : '-'),
-          'ประเภทชั้นตรา': r.targetDec && r.targetDec.isSash ? 'ชั้นสายสะพาย' : 'ชั้นต่ำกว่าสายสะพาย',
+          'ประเภทชั้นตรา': r.status === 'max_reached' ? '-' : (r.targetDec && r.targetDec.isSash ? 'ชั้นสายสะพาย' : 'ชั้นต่ำกว่าสายสะพาย'),
           'ผลการตรวจสอบ': r.statusTitle,
           'ปี พ.ศ. ที่คาดว่าครบเกณฑ์': r.projectedYearBE || '-',
-          'หมายเหตุ': r.status === 'eligible' ? (r.isJumpTier ? 'ขอข้ามชั้นตาม' + r.account.code : 'ครบเกณฑ์เสนอขอ') : (failed ? failed.title : r.statusSubtitle),
+          'หมายเหตุ': r.status === 'eligible'
+            ? (r.isJumpTier ? 'ขอข้ามชั้นตาม' + r.account.code : 'ครบเกณฑ์เสนอขอ')
+            : (failed ? failed.title : (r.warnings[0] || r.statusSubtitle)),
         };
       }
 
@@ -775,9 +821,6 @@
     elBtnPrintBatch.addEventListener('click', function () {
       document.body.classList.add('printing-batch');
       window.print();
-      setTimeout(function () {
-        document.body.classList.remove('printing-batch');
-      }, 400);
     });
   }
 

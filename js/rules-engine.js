@@ -504,7 +504,7 @@
     // คำแนะนำกรณี "ยังไม่ได้รับ" หรือ "ขอข้ามชั้น"
     if (currentOrder === 0) {
       adviceList.push(
-        'ท่านระบุว่า "ยังไม่ได้รับเครื่องราชอิสริยาภรณ์" ระบบจึงประเมินชั้นตราเริ่มต้นตามตำแหน่ง/วิทยฐานะปัจจุบัน คือ ' +
+        'ท่านระบุว่า "ยังไม่ได้รับเครื่องราชอิสริยาภรณ์" ระบบจึงประเมินชั้นตราเป้าหมายตามตำแหน่ง/วิทยฐานะและเงื่อนไขปัจจุบัน คือ ' +
           targetDec.name +
           ' (' +
           targetDec.code +
@@ -539,10 +539,17 @@
       );
     }
 
+    if (targetInfo.extraAdvice && targetInfo.extraAdvice.length > 0) {
+      targetInfo.extraAdvice.forEach(function (tip) {
+        adviceList.push(tip);
+      });
+    }
+
+    var earliestPosEligibleYear = null;
     if (positionDate && positionDate.getTime() > royalDate.getTime()) {
       var posYearBE = positionDate.getFullYear() + 543;
       var posRoyalDate = getRoyalBirthdayDate(posYearBE);
-      var earliestPosEligibleYear = positionDate.getTime() <= posRoyalDate.getTime() ? posYearBE : posYearBE + 1;
+      earliestPosEligibleYear = positionDate.getTime() <= posRoyalDate.getTime() ? posYearBE : posYearBE + 1;
       projectedCandidates.push(earliestPosEligibleYear);
       warnings.push(
         'วันที่ได้รับวิทยฐานะ/ระดับตำแหน่ง (' +
@@ -601,7 +608,8 @@
       status = 'incomplete';
       statusTitle = 'กรุณากรอกข้อมูลให้ครบถ้วนเพื่อตรวจสอบสิทธิ';
       statusSubtitle = 'ยังขาดข้อมูลสำคัญบางรายการสำหรับการคำนวณเงื่อนไขตามระเบียบฯ';
-      projectedYearBE = projectedCandidates.length > 0 ? Math.max.apply(null, projectedCandidates) : null;
+      var maxCand = projectedCandidates.length > 0 ? Math.max.apply(null, projectedCandidates) : null;
+      projectedYearBE = (!pastRetirement && maxCand && maxCand > checkYearBE) ? maxCand : null;
     } else {
       status = 'not_yet';
       statusTitle = 'ยังไม่ครบเกณฑ์ในปี พ.ศ. ' + checkYearBE;
@@ -648,6 +656,7 @@
         retirementYearBE: retirementYearBE,
         penaltyYears: penaltyYears,
         checkYearBE: checkYearBE,
+        earliestPosEligibleYear: earliestPosEligibleYear,
       }),
     };
   }
@@ -669,6 +678,7 @@
     var K3_MAX = DATA.SALARY_THRESHOLDS.K3_MAX;
 
     var extraChecks = [];
+    var extraAdvice = [];
     var projectedExtraYearBE = null;
     var targetCode = pos.startCode;
     var requiredHoldYears = 0;
@@ -765,6 +775,11 @@
             title: 'เงินเดือนไม่ต่ำกว่าขั้นต่ำอันดับ คศ. ๓ (' + K3_MIN.toLocaleString('th-TH') + ' บาท) — เกณฑ์ขอ ท.ม.',
             detail: 'เงินเดือนปัจจุบัน ' + salary.toLocaleString('th-TH') + ' บาท ไม่ต่ำกว่าขั้นต่ำ คศ. ๓ ตามบัญชี ๑๖ ลำดับที่ 2 จึงสามารถเสนอขอชั้น ท.ม. ได้ทันที' + (currentOrder < 10 ? ' (ข้ามชั้น ต.ช. โดยไม่ต้องขอ ต.ช. ก่อน)' : ''),
           });
+          if (!salaryThresholdDate) {
+            extraAdvice.push(
+              'หากท่านได้รับเงินเดือนไม่ต่ำกว่าขั้นต่ำอันดับ คศ. ๓ (19,860 บาท) มาแล้วครบ 5 ปีบริบูรณ์ กรุณาระบุ "วันที่เงินเดือนถึงขั้นต่ำ คศ. ๓" เพื่อให้ระบบตรวจสอบสิทธิขอข้ามไปชั้น ท.ช. ได้ทันที'
+            );
+          }
         } else if (currentOrder < 10) {
           // เงินเดือนยังไม่ถึง 19,860 หรือยังไม่ระบุเงินเดือน -> แสดงเกณฑ์เริ่มต้น ต.ช.
           targetCode = 'ต.ช.';
@@ -831,16 +846,21 @@
               detail: 'กรุณาระบุ "วันที่เงินเดือนถึงขั้นต่ำอันดับ คศ. ๓ (19,860 บาท)" ในช่องข้อมูลเงินเดือน',
             });
           } else {
+            var salDurationOkElse = hasCompletedFullYears(salaryThresholdDate, cutoffDate, requiredK3SalaryYears);
             var salDiff = calcDateDiff(salaryThresholdDate, cutoffDate);
             var salEligibleYear = getFirstYearCompletingYears(salaryThresholdDate, requiredK3SalaryYears);
-            projectedExtraYearBE = salEligibleYear;
+            if (!salDurationOkElse) {
+              projectedExtraYearBE = salEligibleYear;
+            }
 
             extraChecks.push({
               id: 'k3_min_duration',
-              passed: false,
-              severity: 'warn',
+              passed: salDurationOkElse,
+              severity: salDurationOkElse ? 'ok' : 'warn',
               title: 'ได้รับเงินเดือนไม่ต่ำกว่าขั้นต่ำ คศ. ๓ มาแล้วไม่น้อยกว่า ' + requiredK3SalaryYears + ' ปีบริบูรณ์',
-              detail: 'รับเงินเดือนถึงขั้นต่ำ คศ. ๓ มาแล้ว ' + formatDurationText(salDiff) + ' ยังไม่ครบ ' + requiredK3SalaryYears + ' ปีบริบูรณ์ (จะครบเกณฑ์ปี พ.ศ. ' + salEligibleYear + ')',
+              detail: salDurationOkElse
+                ? 'รับเงินเดือนถึงขั้นต่ำ คศ. ๓ ตั้งแต่วันที่ ' + formatThaiDate(salaryThresholdDate, false) + ' ถึง ' + formatThaiDate(cutoffDate, false) + ' รวม ' + formatDurationText(salDiff) + ' (ผ่านเกณฑ์ระยะเวลาแล้ว)'
+                : 'รับเงินเดือนถึงขั้นต่ำ คศ. ๓ มาแล้ว ' + formatDurationText(salDiff) + ' ยังไม่ครบ ' + requiredK3SalaryYears + ' ปีบริบูรณ์ (จะครบเกณฑ์ปี พ.ศ. ' + salEligibleYear + ')',
             });
           }
         }
@@ -867,15 +887,19 @@
               detail: 'กรุณาระบุเงินเดือนปัจจุบัน เพื่อตรวจสอบเกณฑ์เงินเดือนขั้นสูงอันดับ คศ. ๓ (58,390 บาท)',
             });
           } else {
-            var meetsMax = salary >= K3_MAX;
+            var royalOfCheck = getRoyalBirthdayDate(checkYearBE);
+            var reachedMaxAfterRoyal = Boolean(salaryThresholdDate && salaryThresholdDate.getTime() > royalOfCheck.getTime());
+            var meetsMax = salary >= K3_MAX && !reachedMaxAfterRoyal;
             extraChecks.push({
               id: 'k3_max_salary',
               passed: meetsMax,
               severity: meetsMax ? 'ok' : 'warn',
               title: 'ได้รับเงินเดือนขั้นสูงของอันดับ คศ. ๓ (' + K3_MAX.toLocaleString('th-TH') + ' บาท)',
-              detail: meetsMax
-                ? 'เงินเดือนปัจจุบัน ' + salary.toLocaleString('th-TH') + ' บาท (ถึงขั้นสูงอันดับ คศ. ๓ แล้ว)'
-                : 'เงินเดือนปัจจุบัน ' + salary.toLocaleString('th-TH') + ' บาท ยังไม่ถึงขั้นสูงอันดับ คศ. ๓ (' + K3_MAX.toLocaleString('th-TH') + ' บาท)',
+              detail: reachedMaxAfterRoyal
+                ? 'วันที่เงินเดือนถึงขั้นสูง คศ. ๓ (' + formatThaiDate(salaryThresholdDate, false) + ') อยู่หลังวันพระราชพิธีเฉลิมพระชนมพรรษาปี พ.ศ. ' + checkYearBE + ' (' + formatThaiDate(royalOfCheck, false) + ')'
+                : (meetsMax
+                  ? 'เงินเดือนปัจจุบัน ' + salary.toLocaleString('th-TH') + ' บาท (ถึงขั้นสูงอันดับ คศ. ๓ แล้ว)'
+                  : 'เงินเดือนปัจจุบัน ' + salary.toLocaleString('th-TH') + ' บาท ยังไม่ถึงขั้นสูงอันดับ คศ. ๓ (' + K3_MAX.toLocaleString('th-TH') + ' บาท)'),
             });
           }
 
@@ -930,11 +954,15 @@
           requiredHoldYears = 5;
         }
       } else if (pos.id === 'a16_7') {
-        // ลำดับ 7: เชี่ยวชาญพิเศษ (15,600 บาท) -> เลื่อนตามลำดับจนถึง ป.ม. -> (+3) ป.ช. -> (+3) ม.ว.ม. -> (+3) ม.ป.ช.
+        // ลำดับ 7: เชี่ยวชาญพิเศษ (15,600 บาท) — ระเบียบฯ ไม่ได้กำหนดข้อยกเว้นเลื่อนปีติดกันเหมือนลำดับ 6
+        // 1. ได้ ป.ม. >= 3 ปี ขอ ป.ช. -> 2. ได้ ป.ช. >= 3 ปี ขอ ม.ว.ม. -> 3. ได้ ม.ว.ม. >= 3 ปี ขอ ม.ป.ช.
         if (currentOrder < 13) {
           var nextOrd7 = currentOrder === 0 ? 12 : currentOrder + 1;
           targetCode = DATA.getDecorationByOrder(nextOrd7).code;
-          allowConsecutive = true;
+          allowConsecutive = false;
+          extraAdvice.push(
+            'หมายเหตุบัญชี ๑๖ ลำดับที่ 7 (เชี่ยวชาญพิเศษ เงินวิทยฐานะ 15,600 บาท) เริ่มกำหนดเงื่อนไขการเลื่อนจากชั้น ป.ม. ขึ้นไป (และไม่มีข้อยกเว้นขอปีติดกันเหมือนลำดับที่ 6) หากยังไม่ได้รับ ป.ม. ระบบประเมินตามลำดับขั้นไม่ขอปีติดกัน'
+          );
         } else if (currentOrder === 13) {
           targetCode = 'ป.ช.';
           requiredHoldYears = 3;
@@ -1007,6 +1035,7 @@
       allowConsecutive: allowConsecutive,
       penaltyAppliedInExtra: penaltyAppliedInExtra,
       extraChecks: extraChecks,
+      extraAdvice: extraAdvice,
       projectedExtraYearBE: projectedExtraYearBE,
     };
   }
@@ -1076,24 +1105,24 @@
           { code: 'ป.ช.', note: 'ได้ ป.ม. มาแล้วไม่น้อยกว่า 5 ปีบริบูรณ์', holdYears: 5 },
         ];
       } else if (pos.id === 'a16_6' || pos.id === 'a16_7') {
-        // สร้างขั้นกลางกรณีปัจจุบันยังต่ำกว่า ป.ม. เพื่อให้แสดงครบทุกขั้นจนถึง ป.ม.
+        var isSeq6 = pos.id === 'a16_6';
         if (currentOrder === 0) {
-          planSteps.push({ code: 'ท.ช.', note: 'เริ่มต้นเลื่อนตามลำดับจนถึง ป.ม.', allowYearly: true });
+          planSteps.push({ code: 'ท.ช.', note: isSeq6 ? 'เริ่มต้นเลื่อนตามลำดับจนถึง ป.ม.' : 'เริ่มต้นตามลำดับ (ไม่ขอปีติดกัน)', allowYearly: isSeq6 });
         } else if (currentOrder < 12) {
           for (var ord = currentOrder + 1; ord <= 12; ord++) {
             var interDec = DATA.getDecorationByOrder(ord);
             if (interDec) {
               planSteps.push({
                 code: interDec.code,
-                note: 'เลื่อนตามลำดับได้ทุกปีจนถึง ป.ม.',
-                allowYearly: true,
+                note: isSeq6 ? 'เลื่อนตามลำดับได้ทุกปีจนถึง ป.ม.' : 'เลื่อนตามลำดับ (ไม่ขอปีติดกัน)',
+                allowYearly: isSeq6,
               });
             }
           }
         }
-        var lastHoldYears = pos.id === 'a16_6' ? 5 : 3;
+        var lastHoldYears = isSeq6 ? 5 : 3;
         planSteps = planSteps.concat([
-          { code: 'ป.ม.', note: 'เลื่อนตามลำดับได้ทุกปีจนถึง ป.ม.', allowYearly: true },
+          { code: 'ป.ม.', note: isSeq6 ? 'เลื่อนตามลำดับได้ทุกปีจนถึง ป.ม.' : 'เลื่อนตามลำดับจนถึง ป.ม.', allowYearly: isSeq6 },
           { code: 'ป.ช.', note: 'ได้ ป.ม. มาแล้วไม่น้อยกว่า 3 ปีบริบูรณ์', holdYears: 3 },
           { code: 'ม.ว.ม.', note: 'ได้ ป.ช. มาแล้วไม่น้อยกว่า 3 ปีบริบูรณ์', holdYears: 3 },
           { code: 'ม.ป.ช.', note: 'ได้ ม.ว.ม. มาแล้วไม่น้อยกว่า ' + lastHoldYears + ' ปีบริบูรณ์', holdYears: lastHoldYears },
@@ -1142,12 +1171,16 @@
         var cannotProject = false;
         var candidates = [];
         if (serviceBaseYear) candidates.push(serviceBaseYear);
+        if (ctx.earliestPosEligibleYear) candidates.push(ctx.earliestPosEligibleYear);
 
         if (prevYear) {
           if (st.holdYears) {
             candidates.push(prevYear + st.holdYears + extraPenalty);
           } else if (st.allowYearly) {
             candidates.push(prevYear + 1 + extraPenalty);
+          } else if (st.k3Min5Years) {
+            // ข้อ 18 ถูกบวกที่เกณฑ์ 5 ปีเงินเดือนขั้นต่ำ คศ. 3 ด้านล่างแล้ว จึงไม่บวกซ้ำในช่องไม่ขอปีติดกัน
+            candidates.push(prevYear + (st.minGap || 2));
           } else {
             candidates.push(prevYear + (st.minGap || 2) + extraPenalty);
           }
