@@ -492,6 +492,11 @@
     if (targetInfo.projectedExtraYearBE) {
       projectedCandidates.push(targetInfo.projectedExtraYearBE);
     }
+    if (targetInfo.extraAdvice && targetInfo.extraAdvice.length > 0) {
+      targetInfo.extraAdvice.forEach(function (msg) {
+        adviceList.push(msg);
+      });
+    }
 
     // 7. เงื่อนไขเฉพาะพนักงานราชการ (บัญชี ๒๖ หมายเหตุ 3 และ 4)
     if (account.id === 'account26') {
@@ -662,6 +667,7 @@
     var K3_MAX = DATA.SALARY_THRESHOLDS.K3_MAX;
 
     var extraChecks = [];
+    var extraAdvice = [];
     var projectedExtraYearBE = null;
     var targetCode = pos.startCode;
     var requiredHoldYears = 0;
@@ -676,27 +682,26 @@
         targetCode = 'ต.ม.';
         isJumpTier = currentOrder > 0 && currentOrder < 8;
       } else if (pos.id === 'a16_2') {
-        // ลำดับ 2: คศ.2 / ชำนาญการ
-        // เกณฑ์ขอข้ามชั้นตามบัญชี ๑๖ ลำดับที่ 2 (แนวปฏิบัติ สลค.):
-        // - เงินเดือน < 19,860 บ. -> เริ่มขอ ต.ช.
-        // - เงินเดือน ≥ 19,860 บ. (ขั้นต่ำ คศ.3) แต่ยังไม่ครบ 5 ปี -> ขอข้ามชั้นเป็น ท.ม. ได้เลย (ไม่ต้องขอ ต.ช. ก่อน)
-        // - เงินเดือน ≥ 19,860 บ. มาแล้วไม่น้อยกว่า 5 ปีบริบูรณ์ -> ขอข้ามชั้นเป็น ท.ช. ได้เลย
-        var requiredK3SalaryYears = 5 + penaltyYears;
+        // ลำดับ 2: คศ.2 / ชำนาญการ (แนวปฏิบัติ สลค. ตามเกณฑ์บัญชี ๑๖ ลำดับที่ 2)
+        // 1. เริ่มขอ ต.ช. (หากเงินเดือนยังไม่ถึงขั้นต่ำ คศ.3 = 19,860 บาท)
+        // 2. ได้รับเงินเดือน >= ขั้นต่ำ คศ.3 (19,860 บ.) -> ขอข้าม ต.ช. ไปขอ ท.ม. ได้เลย
+        // 3. ได้รับเงินเดือน >= ขั้นต่ำ คศ.3 มาแล้ว >= 5 ปีบริบูรณ์ -> ขอ ท.ช. ได้เลย
+        var reqK3Yrs = 5 + penaltyYears;
         var hasK3MinSalary = salary !== null && salary >= K3_MIN;
-        var hasK3Min5Years = Boolean(
+        var hasK3Min5Yrs = Boolean(
           hasK3MinSalary &&
           salaryThresholdDate &&
-          hasCompletedFullYears(salaryThresholdDate, cutoffDate, requiredK3SalaryYears)
+          hasCompletedFullYears(salaryThresholdDate, cutoffDate, reqK3Yrs)
         );
 
-        if (currentOrder < 10) {
-          // ปัจจุบันยังไม่ได้รับ หรือได้ต่ำกว่า ต.ช. (เช่น ต.ม.)
-          if (hasK3Min5Years) {
-            // เงินเดือนถึงขั้นต่ำ คศ.3 ครบ 5 ปีบริบูรณ์แล้ว -> ขอข้ามชั้นเป็น ท.ช. ได้เลย
+        if (currentOrder < 11) {
+          // ปัจจุบันต่ำกว่า ท.ม. (ยังไม่ได้รับ, ต.ม., ต.ช.)
+          if (hasK3Min5Yrs) {
+            // เงินเดือนถึงขั้นต่ำ คศ.3 ครบ 5 ปีบริบูรณ์แล้ว -> ขอ ท.ช. ได้เลย!
             targetCode = 'ท.ช.';
-            isJumpTier = true;
+            isJumpTier = currentOrder > 0 && currentOrder < 11;
             penaltyAppliedInExtra = true;
-            var salDiffJumpTC = calcDateDiff(salaryThresholdDate, cutoffDate);
+            var salDiff5 = calcDateDiff(salaryThresholdDate, cutoffDate);
             extraChecks.push({
               id: 'k3_min_salary',
               passed: true,
@@ -708,59 +713,49 @@
               id: 'k3_min_duration',
               passed: true,
               severity: 'ok',
-              title: 'ได้รับเงินเดือนไม่ต่ำกว่าขั้นต่ำ คศ. ๓ มาแล้วไม่น้อยกว่า ' + requiredK3SalaryYears + ' ปีบริบูรณ์',
-              detail: 'รับเงินเดือนถึงขั้นต่ำ คศ. ๓ ตั้งแต่วันที่ ' + formatThaiDate(salaryThresholdDate, false) + ' ถึง ' + formatThaiDate(cutoffDate, false) + ' รวม ' + formatDurationText(salDiffJumpTC) + ' (เข้าเกณฑ์ขอข้ามชั้นเป็น ท.ช. ได้เลย)',
+              title: 'ได้รับเงินเดือนไม่ต่ำกว่าขั้นต่ำ คศ. ๓ มาแล้วไม่น้อยกว่า ' + reqK3Yrs + ' ปีบริบูรณ์',
+              detail: 'รับเงินเดือนถึงขั้นต่ำ คศ. ๓ ตั้งแต่วันที่ ' + formatThaiDate(salaryThresholdDate, false) + ' ถึง ' + formatThaiDate(cutoffDate, false) + ' รวม ' + formatDurationText(salDiff5) + ' (ครบเกณฑ์ขอ ท.ช. ได้ตามบัญชี ๑๖ ลำดับที่ 2 ข้อ 3)',
             });
           } else if (hasK3MinSalary) {
-            // เงินเดือนถึงขั้นต่ำ คศ.3 แล้ว แต่ยังไม่ครบ 5 ปี (หรือไม่ระบุวันถึงขั้นต่ำ) -> ขอข้ามชั้นเป็น ท.ม. ได้เลย (ข้าม ต.ช.)
+            // เงินเดือนถึง 19,860 แล้ว แต่ยังไม่ครบ 5 ปี (หรือยังไม่ได้ระบุวันที่ถึง 19,860) -> ขอ ท.ม. (ข้าม ต.ช. ได้!)
             targetCode = 'ท.ม.';
-            isJumpTier = true;
+            isJumpTier = currentOrder > 0 && currentOrder < 10;
             extraChecks.push({
               id: 'k3_min_salary',
               passed: true,
               severity: 'ok',
-              title: 'เงินเดือนไม่ต่ำกว่าขั้นต่ำอันดับ คศ. ๓ (' + K3_MIN.toLocaleString('th-TH') + ' บาท) — ข้าม ต.ช. ขอ ท.ม. ได้เลย',
-              detail: 'เงินเดือนปัจจุบัน ' + salary.toLocaleString('th-TH') + ' บาท ถึงขั้นต่ำอันดับ คศ. ๓ แล้ว จึงมีสิทธิขอข้ามชั้นเป็น ท.ม. ได้โดยไม่ต้องรอขอ ต.ช. ก่อน',
+              title: 'เงินเดือนไม่ต่ำกว่าขั้นต่ำอันดับ คศ. ๓ (' + K3_MIN.toLocaleString('th-TH') + ' บาท) — เข้าเกณฑ์ขอ ท.ม.',
+              detail: 'เงินเดือนปัจจุบัน ' + salary.toLocaleString('th-TH') + ' บาท (ผ่านเกณฑ์ขอ ท.ม. ตามบัญชี ๑๖ ลำดับที่ 2 ข้อ 2 สามารถขอข้าม ต.ช. เป็น ท.ม. ได้)',
             });
             if (salaryThresholdDate) {
-              var salDiffBefore5 = calcDateDiff(salaryThresholdDate, cutoffDate);
-              var sal5YearBE = getFirstYearCompletingYears(salaryThresholdDate, requiredK3SalaryYears);
-              extraChecks.push({
-                id: 'k3_min_duration_note',
-                passed: true,
-                severity: 'ok',
-                title: 'เหตุผลที่ได้ ท.ม. (ยังไม่เข้าเกณฑ์ข้ามเป็น ท.ช.)',
-                detail: 'นับจากวันที่เงินเดือนถึง 19,860 บาท (' + formatThaiDate(salaryThresholdDate, false) + ') ถึง ' + formatThaiDate(cutoffDate, false) + ' ได้ ' + formatDurationText(salDiffBefore5) + ' ยังไม่ครบ ' + requiredK3SalaryYears + ' ปีบริบูรณ์ (จะครบ 5 ปีในปี พ.ศ. ' + sal5YearBE + ') จึงขอได้ชั้น ท.ม. ก่อน แล้วค่อยขอ ท.ช. เมื่อครบเกณฑ์และไม่เป็นปีติดกัน',
-              });
+              var salDiffNow = calcDateDiff(salaryThresholdDate, cutoffDate);
+              var k3FiveYrBE = getFirstYearCompletingYears(salaryThresholdDate, reqK3Yrs);
+              extraAdvice.push(
+                'เหตุผลที่ระบบประเมินเป็นชั้น ท.ม. (ยังไม่ถึง ท.ช.): แม้อัตราเงินเดือนจะถึงขั้นต่ำ คศ. ๓ (19,860 บาท) แล้ว แต่เมื่อนับตั้งแต่วันที่ ' +
+                  formatThaiDate(salaryThresholdDate, false) +
+                  ' ถึงวันตัดยอด ' +
+                  formatThaiDate(cutoffDate, false) +
+                  ' ได้ ' +
+                  formatDurationText(salDiffNow) +
+                  ' ซึ่งยังไม่ครบ ' +
+                  reqK3Yrs +
+                  ' ปีบริบูรณ์ตามเกณฑ์ขอ ท.ช. (จะครบ ' +
+                  reqK3Yrs +
+                  ' ปีในปี พ.ศ. ' +
+                  k3FiveYrBE +
+                  ') จึงมีสิทธิขอพระราชทานชั้น ท.ม. ก่อน แล้วจึงขอ ท.ช. ในรอบถัดไปที่ไม่เป็นปีติดกัน'
+              );
+            } else {
+              extraAdvice.push(
+                'หากท่านได้รับเงินเดือนไม่ต่ำกว่า 19,860 บาท มาแล้วครบ 5 ปีบริบูรณ์ก่อนวันตัดยอด 28 พ.ค. กรุณาระบุ "วันที่เงินเดือนถึงขั้นต่ำ คศ. ๓" เพื่อให้ระบบตรวจสอบสิทธิขอข้ามถึงชั้น ท.ช.'
+              );
             }
-          } else {
-            // เงินเดือนต่ำกว่าขั้นต่ำ คศ.3 หรือยังไม่ได้กรอกเงินเดือน -> เริ่มขอ ต.ช.
+          } else if (currentOrder < 10) {
+            // เงินเดือนยังไม่ถึง 19,860 หรือไม่ระบุเงินเดือน และยังไม่ได้ ต.ช. -> เริ่มขอ ต.ช.
             targetCode = 'ต.ช.';
             isJumpTier = currentOrder > 0 && currentOrder < 9;
-          }
-        } else if (currentOrder === 10) {
-          // มี ต.ช. แล้ว
-          if (hasK3Min5Years) {
-            // เงินเดือนถึงขั้นต่ำ คศ.3 ครบ 5 ปีแล้ว -> ข้าม ท.ม. ไปขอ ท.ช. ได้เลย
-            targetCode = 'ท.ช.';
-            isJumpTier = true;
-            penaltyAppliedInExtra = true;
-            var salDiffFromTCh = calcDateDiff(salaryThresholdDate, cutoffDate);
-            extraChecks.push({
-              id: 'k3_min_salary',
-              passed: true,
-              severity: 'ok',
-              title: 'เงินเดือนไม่ต่ำกว่าขั้นต่ำอันดับ คศ. ๓ (' + K3_MIN.toLocaleString('th-TH') + ' บาท)',
-              detail: 'เงินเดือนปัจจุบัน ' + salary.toLocaleString('th-TH') + ' บาท (ผ่านเกณฑ์ขั้นต่ำ คศ. ๓)',
-            });
-            extraChecks.push({
-              id: 'k3_min_duration',
-              passed: true,
-              severity: 'ok',
-              title: 'ได้รับเงินเดือนไม่ต่ำกว่าขั้นต่ำ คศ. ๓ มาแล้วไม่น้อยกว่า ' + requiredK3SalaryYears + ' ปีบริบูรณ์',
-              detail: 'รับเงินเดือนถึงขั้นต่ำ คศ. ๓ ตั้งแต่วันที่ ' + formatThaiDate(salaryThresholdDate, false) + ' ถึง ' + formatThaiDate(cutoffDate, false) + ' รวม ' + formatDurationText(salDiffFromTCh) + ' (เข้าเกณฑ์ขอข้ามชั้นจาก ต.ช. เป็น ท.ช. ได้เลย)',
-            });
           } else {
+            // currentOrder === 10 (มี ต.ช. แล้ว) แต่เงินเดือน < 19,860 หรือยังไม่ระบุ
             targetCode = 'ท.ม.';
             if (salary === null) {
               extraChecks.push({
@@ -771,27 +766,13 @@
                 detail: 'กรุณาระบุเงินเดือนปัจจุบันเพื่อตรวจสอบสิทธิขอเลื่อนเป็น ท.ม. ตามบัญชี ๑๖ ลำดับที่ 2',
               });
             } else {
-              var meetsMin = salary >= K3_MIN;
               extraChecks.push({
                 id: 'k3_min_salary',
-                passed: meetsMin,
-                severity: meetsMin ? 'ok' : 'warn',
+                passed: false,
+                severity: 'warn',
                 title: 'เงินเดือนไม่ต่ำกว่าขั้นต่ำอันดับ คศ. ๓ (' + K3_MIN.toLocaleString('th-TH') + ' บาท)',
-                detail: meetsMin
-                  ? 'เงินเดือนปัจจุบัน ' + salary.toLocaleString('th-TH') + ' บาท (ผ่านเกณฑ์ขั้นต่ำ คศ. ๓)'
-                  : 'เงินเดือนปัจจุบัน ' + salary.toLocaleString('th-TH') + ' บาท ยังต่ำกว่าขั้นต่ำอันดับ คศ. ๓ (' + K3_MIN.toLocaleString('th-TH') + ' บาท)',
+                detail: 'เงินเดือนปัจจุบัน ' + salary.toLocaleString('th-TH') + ' บาท ยังต่ำกว่าขั้นต่ำอันดับ คศ. ๓ (' + K3_MIN.toLocaleString('th-TH') + ' บาท)',
               });
-              if (meetsMin && salaryThresholdDate) {
-                var salDiffTCh = calcDateDiff(salaryThresholdDate, cutoffDate);
-                var sal5TChBE = getFirstYearCompletingYears(salaryThresholdDate, requiredK3SalaryYears);
-                extraChecks.push({
-                  id: 'k3_min_duration_note',
-                  passed: true,
-                  severity: 'ok',
-                  title: 'เหตุผลที่ได้ ท.ม. (ยังไม่เข้าเกณฑ์ข้ามเป็น ท.ช.)',
-                  detail: 'รับเงินเดือนถึง 19,860 บาท มาแล้ว ' + formatDurationText(salDiffTCh) + ' ยังไม่ครบ ' + requiredK3SalaryYears + ' ปีบริบูรณ์ (จะครบปี พ.ศ. ' + sal5TChBE + ') จึงขอได้ชั้น ท.ม. ก่อน',
-                });
-              }
             }
           }
         } else {
@@ -818,6 +799,7 @@
             });
           }
 
+          var requiredK3SalaryYears = 5 + penaltyYears;
           penaltyAppliedInExtra = true;
           if (!salaryThresholdDate) {
             extraChecks.push({
@@ -976,6 +958,7 @@
       allowConsecutive: allowConsecutive,
       penaltyAppliedInExtra: penaltyAppliedInExtra,
       extraChecks: extraChecks,
+      extraAdvice: extraAdvice,
       projectedExtraYearBE: projectedExtraYearBE,
     };
   }
@@ -1000,26 +983,21 @@
       if (pos.id === 'a16_1') {
         planSteps = [{ code: 'ต.ม.', note: 'รับราชการครบ 5 ปีบริบูรณ์' }];
       } else if (pos.id === 'a16_2') {
-        var salOkRoadmap = ctx.salary !== null && ctx.salary >= DATA.SALARY_THRESHOLDS.K3_MIN;
-        var k3Cutoff = getServiceCutoffDate(checkYearBE);
-        var sal5OkRoadmap = Boolean(
-          salOkRoadmap &&
+        var rmCutoff = getServiceCutoffDate(checkYearBE);
+        var rmHasK3Min = ctx.salary !== null && ctx.salary !== undefined && ctx.salary >= DATA.SALARY_THRESHOLDS.K3_MIN;
+        var rmHasK3Min5Yrs = Boolean(
+          rmHasK3Min &&
           salaryThresholdDate &&
-          hasCompletedFullYears(salaryThresholdDate, k3Cutoff, 5 + penaltyYears)
+          hasCompletedFullYears(salaryThresholdDate, rmCutoff, 5 + penaltyYears)
         );
-        if (currentOrder < 10 && sal5OkRoadmap) {
+        if (currentOrder < 11 && rmHasK3Min5Yrs) {
           planSteps = [
-            { code: 'ท.ช.', note: 'เงินเดือน ≥ 19,860 บ. ครบ 5 ปี (ขอข้ามชั้นเป็น ท.ช. ได้เลย)', k3Min5Years: true, minGap: 2 },
+            { code: 'ท.ช.', note: 'เงินเดือน ≥ 19,860 บ. ครบ 5 ปี (ขอข้ามชั้นได้)', k3Min5Years: true, minGap: 2 },
           ];
-        } else if (currentOrder < 10 && salOkRoadmap) {
+        } else if (currentOrder < 10 && rmHasK3Min) {
           planSteps = [
-            { code: 'ท.ม.', note: 'เงินเดือน ≥ 19,860 บ. (ขอข้าม ต.ช. เป็น ท.ม. ได้เลย)', minGap: 2 },
-            { code: 'ท.ช.', note: 'เงินเดือน ≥ 19,860 บ. ครบ 5 ปี (และเว้นปีจาก ท.ม.)', k3Min5Years: true, minGap: 2 },
-          ];
-        } else if (currentOrder === 10 && sal5OkRoadmap) {
-          planSteps = [
-            { code: 'ต.ช.', note: 'ชั้นตราปัจจุบัน' },
-            { code: 'ท.ช.', note: 'เงินเดือน ≥ 19,860 บ. ครบ 5 ปี (ขอข้าม ท.ม. เป็น ท.ช. ได้เลย)', k3Min5Years: true, minGap: 2 },
+            { code: 'ท.ม.', note: 'เงินเดือน ≥ 19,860 บ. (ขอข้าม ต.ช. ได้)', minGap: 2 },
+            { code: 'ท.ช.', note: 'เงินเดือน ≥ 19,860 บ. ครบ 5 ปี', k3Min5Years: true, minGap: 2 },
           ];
         } else {
           planSteps = [

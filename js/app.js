@@ -135,7 +135,7 @@
 
   function populateCheckYears() {
     var defaultYear = getDefaultCheckYearBE();
-    var startYear = Math.min(2567, defaultYear - 2);
+    var startYear = 2564;
     var endYear = defaultYear + 12;
     var html = '';
     for (var y = startYear; y <= endYear; y++) {
