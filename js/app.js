@@ -90,6 +90,15 @@
     projectedYearText: document.getElementById('projected-year-text'),
     targetFullTitle: document.getElementById('target-full-title'),
     targetRuleDesc: document.getElementById('target-rule-desc'),
+    jumpComparisonBox: document.getElementById('jump-comparison-box'),
+    jumpClauseRef: document.getElementById('jump-clause-ref'),
+    jumpNormalRibbon: document.getElementById('jump-normal-ribbon'),
+    jumpNormalCode: document.getElementById('jump-normal-code'),
+    jumpNormalName: document.getElementById('jump-normal-name'),
+    jumpTargetRibbon: document.getElementById('jump-target-ribbon'),
+    jumpTargetCode: document.getElementById('jump-target-code'),
+    jumpTargetName: document.getElementById('jump-target-name'),
+    jumpExplanationText: document.getElementById('jump-explanation-text'),
     dateCutoffText: document.getElementById('date-cutoff-text'),
     dateSubmitText: document.getElementById('date-submit-text'),
     dateRoyalText: document.getElementById('date-royal-text'),
@@ -135,7 +144,7 @@
 
   function populateCheckYears() {
     var defaultYear = getDefaultCheckYearBE();
-    var startYear = 2564;
+    var startYear = 2564; // ครอบคลุมตั้งแต่ปีที่ระเบียบฯ พ.ศ. 2564 มีผลบังคับใช้ เพื่อตรวจสอบย้อนหลังได้ด้วย
     var endYear = defaultYear + 12;
     var html = '';
     for (var y = startYear; y <= endYear; y++) {
@@ -419,6 +428,22 @@
 
     els.targetRuleDesc.textContent = res.account.code + ' • ' + res.position.shortLabel + ' — ' + res.position.ruleSummary;
 
+    // 3.5 การ์ดเปรียบเทียบคู่ขนาน 2 ชั้นตรา (เมื่อเข้าเกณฑ์ขอข้ามชั้นตามระเบียบฯ)
+    if (res.jumpOption && els.jumpComparisonBox) {
+      var jo = res.jumpOption;
+      els.jumpComparisonBox.classList.remove('hidden');
+      els.jumpClauseRef.textContent = jo.clauseRef;
+      els.jumpNormalRibbon.innerHTML = DATA.renderRibbonSVG(jo.normalDec.code, 'xs');
+      els.jumpNormalCode.textContent = jo.normalDec.code;
+      els.jumpNormalName.textContent = jo.normalDec.name;
+      els.jumpTargetRibbon.innerHTML = DATA.renderRibbonSVG(jo.jumpDec.code, 'xs');
+      els.jumpTargetCode.textContent = jo.jumpDec.code;
+      els.jumpTargetName.textContent = jo.jumpDec.name;
+      els.jumpExplanationText.textContent = jo.explanation;
+    } else if (els.jumpComparisonBox) {
+      els.jumpComparisonBox.classList.add('hidden');
+    }
+
     // 4. วันที่สำคัญ
     els.dateCutoffText.textContent = ENGINE.formatThaiDate(res.cutoffDate, false);
     els.dateSubmitText.textContent = ENGINE.formatThaiDate(res.submitDeadline, false);
@@ -499,6 +524,9 @@
         } else if (step.state === 'current') {
           badge = '<span class="px-2 py-0.5 rounded-full bg-navy-800 text-gold-300 text-[10px] font-bold">ชั้นปัจจุบัน</span>';
           cardCls = 'border-navy-300 bg-navy-50/50';
+        } else if (step.state === 'skipped_by_rule') {
+          badge = '<span class="px-2 py-0.5 rounded-full bg-sky-100 text-sky-800 text-[10px] font-bold">ข้ามตามเกณฑ์</span>';
+          cardCls = 'border-dashed border-sky-300 bg-sky-50/40 opacity-90';
         } else if (res.targetDec && step.code === res.targetDec.code) {
           badge = '<span class="px-2 py-0.5 rounded-full bg-gold-200 text-navy-900 text-[10px] font-bold">เป้าหมายถัดไป</span>';
           cardCls = 'border-gold-400 bg-gold-50/50 ring-1 ring-gold-300/70';
@@ -826,11 +854,12 @@
     clearFieldErrors();
     populatePositions('account16', 'a16_2');
     els.startDate.value = '2019-05-15';
-    els.positionDate.value = '2024-04-01';
-    els.salary.value = '34520';
-    els.salaryDate.value = '2021-04-01';
-    els.currentTier.value = 'ต.ช.';
+    els.positionDate.value = '2025-04-01';
+    els.salary.value = '26500';
+    els.salaryDate.value = '2026-04-01'; // ถึงขั้นต่ำ คศ.3 แล้วแต่ยังไม่ครบ 5 ปี ณ 28 พ.ค. 2570 -> แสดงเทียบ ต.ช. vs ท.ม.
+    els.currentTier.value = 'ต.ม.';
     els.lastGrantDate.value = '2025-07-28';
+    els.checkYear.value = String(getDefaultCheckYearBE());
     els.birthDate.value = '1995-03-10';
     els.retireYear.value = '';
     els.disciplinePenalty.value = '0';
@@ -841,7 +870,7 @@
     updateContextualFormUI();
     updateAllDateHelpers();
     runEvaluationAndRender();
-    showToast('โหลดข้อมูลตัวอย่าง ข้าราชการครู คศ. 2 (ชำนาญการ) เรียบร้อยแล้ว');
+    showToast('โหลดข้อมูลตัวอย่าง ครู คศ. 2 (แสดงเปรียบเทียบเกณฑ์เรียงชั้น ต.ช. vs ขอข้ามชั้น ท.ม.)');
   }
 
   function loadDirectorSample() {
@@ -944,6 +973,17 @@
       'ชั้นตราเป้าหมายถัดไป: ' + (r.targetDec ? r.targetDec.name + ' (' + r.targetDec.code + ')' : '-'),
       'ผลการวิเคราะห์: ' + r.statusTitle,
     ];
+    if (r.jumpOption) {
+      lines.push(
+        'สิทธิขอข้ามชั้น: ลำดับปกติ ' +
+          r.jumpOption.normalDec.code +
+          ' → ขอข้ามเป็น ' +
+          r.jumpOption.jumpDec.code +
+          ' (' +
+          r.jumpOption.clauseRef +
+          ')'
+      );
+    }
     if (r.projectedYearBE) {
       lines.push('ปีที่คาดว่าครบเกณฑ์เสนอขอ: พ.ศ. ' + r.projectedYearBE);
     }

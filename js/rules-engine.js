@@ -325,6 +325,7 @@
     var targetDec = targetInfo.targetDec;
     var isJumpTier = targetInfo.isJumpTier;
     var allowConsecutive = targetInfo.allowConsecutive;
+    var jumpOption = targetInfo.jumpOption || null;
 
     // 4. ตรวจสอบระยะเวลารับราชการ / ปฏิบัติงานติดต่อกัน (5 ปีบริบูรณ์ หรือ 3 ปีบริบูรณ์)
     var requiredServiceYears = pos.minServiceYears + (currentOrder === 0 ? penaltyYears : 0);
@@ -632,6 +633,7 @@
       projectedYearBE: projectedYearBE,
       penaltyYears: penaltyYears,
       isJumpTier: isJumpTier,
+      jumpOption: jumpOption,
       checks: checks,
       warnings: warnings,
       adviceList: adviceList,
@@ -673,6 +675,12 @@
     var isJumpTier = false;
     var allowConsecutive = false;
     var penaltyAppliedInExtra = false;
+    var jumpOption = null;
+
+    // ชั้นตราถัดไปตามลำดับปกติ (ข้อ 11) เพื่อใช้เปรียบเทียบเมื่อเข้าเกณฑ์ขอข้ามชั้น
+    var normalNextDec = currentOrder > 0
+      ? DATA.getDecorationByOrder(currentOrder + 1)
+      : (pos.startCode ? DATA.getDecorationByCode(pos.startCode) : null);
 
     // =================== บัญชี ๑๖ (ข้าราชการครูฯ) ===================
     if (account.id === 'account16') {
@@ -700,6 +708,24 @@
           isJumpTier = currentOrder < 11;
           penaltyAppliedInExtra = true;
           var salDiffOk = calcDateDiff(salaryThresholdDate, cutoffDate);
+          if (isJumpTier && normalNextDec && normalNextDec.code !== 'ท.ช.') {
+            jumpOption = {
+              normalDec: normalNextDec,
+              jumpDec: DATA.getDecorationByCode('ท.ช.'),
+              clauseRef: 'บัญชี ๑๖ ลำดับที่ 2 ข้อ 3 (ระเบียบฯ พ.ศ. 2564)',
+              explanation:
+                'ตามลำดับชั้นตราปกติ (ข้อ 11) ถัดจาก' +
+                (currentOrder > 0 ? ' ' + DATA.getDecorationByOrder(currentOrder).code + ' คือ ' : 'เกณฑ์เริ่มต้นคือ ') +
+                normalNextDec.name +
+                ' (' +
+                normalNextDec.code +
+                ') แต่เนื่องจากท่านดำรงตำแหน่ง คศ. ๒ (ชำนาญการ) และได้รับเงินเดือนไม่ต่ำกว่าขั้นต่ำของอันดับ คศ. ๓ (19,860 บาท) มาแล้วครบ ' +
+                requiredK3SalaryYears +
+                ' ปีบริบูรณ์ (' +
+                formatDurationText(salDiffOk) +
+                ') จึงเข้าหลักเกณฑ์สามารถเสนอขอข้ามชั้นเป็น ทวีติยาภรณ์ช้างเผือก (ท.ช.) ได้อย่างถูกต้องตามระเบียบฯ',
+            };
+          }
           extraChecks.push({
             id: 'k3_min_salary',
             passed: true,
@@ -718,6 +744,20 @@
           // เงินเดือนถึงขั้นต่ำ คศ. 3 แล้ว แต่ยังไม่ครบ 5 ปี (หรือยังไม่ระบุวันที่ถึงขั้นต่ำ) -> ข้าม ต.ช. ไปขอ ท.ม. ได้เลย!
           targetCode = 'ท.ม.';
           isJumpTier = currentOrder < 10;
+          if (isJumpTier && normalNextDec && normalNextDec.code !== 'ท.ม.') {
+            jumpOption = {
+              normalDec: normalNextDec,
+              jumpDec: DATA.getDecorationByCode('ท.ม.'),
+              clauseRef: 'บัญชี ๑๖ ลำดับที่ 2 ข้อ 2 (ระเบียบฯ พ.ศ. 2564)',
+              explanation:
+                'ตามลำดับชั้นตราปกติ (ข้อ 11) ถัดจาก' +
+                (currentOrder > 0 ? ' ' + DATA.getDecorationByOrder(currentOrder).code + ' คือ ' : 'เกณฑ์เริ่มต้นคือ ') +
+                normalNextDec.name +
+                ' (' +
+                normalNextDec.code +
+                ') แต่เนื่องจากท่านดำรงตำแหน่ง คศ. ๒ (ชำนาญการ) และได้รับเงินเดือนไม่ต่ำกว่าขั้นต่ำของอันดับ คศ. ๓ (19,860 บาท) แล้ว จึงเข้าหลักเกณฑ์สามารถเสนอขอข้ามชั้นเป็น ทวีติยาภรณ์มงกุฎไทย (ท.ม.) ได้ทันทีอย่างถูกต้องตามระเบียบฯ (โดยต้องไม่ขอปีติดกัน)',
+            };
+          }
           extraChecks.push({
             id: 'k3_min_salary',
             passed: true,
@@ -929,10 +969,41 @@
       }
     }
 
+    var resolvedTargetDec = DATA.getDecorationByCode(targetCode);
+    // กรณีขอข้ามชั้นในตำแหน่งอื่น (เช่น คศ.3 / คศ.4 / พนักงานราชการที่ย้ายกลุ่มงานสูงขึ้น)
+    if (!jumpOption && isJumpTier && currentOrder > 0 && normalNextDec && resolvedTargetDec && resolvedTargetDec.order > normalNextDec.order) {
+      jumpOption = {
+        normalDec: normalNextDec,
+        jumpDec: resolvedTargetDec,
+        clauseRef: account.code + ' ลำดับที่ ' + pos.seq + ' (ระเบียบฯ พ.ศ. 2564)',
+        explanation:
+          'ตามลำดับชั้นตราปกติ (ข้อ 11) ถัดจาก ' +
+          DATA.getDecorationByOrder(currentOrder).code +
+          ' คือ ' +
+          normalNextDec.name +
+          ' (' +
+          normalNextDec.code +
+          ') แต่เนื่องจากท่านดำรงตำแหน่ง ' +
+          pos.shortLabel +
+          ' ซึ่ง' +
+          account.code +
+          ' ลำดับที่ ' +
+          pos.seq +
+          ' กำหนดชั้นเริ่มต้นไว้ที่ ' +
+          resolvedTargetDec.code +
+          ' จึงสามารถเสนอขอข้ามชั้นเป็น ' +
+          resolvedTargetDec.name +
+          ' (' +
+          resolvedTargetDec.code +
+          ') ได้ตามหลักเกณฑ์ของระเบียบฯ (โดยต้องไม่ขอปีติดกัน)',
+      };
+    }
+
     return {
-      targetDec: DATA.getDecorationByCode(targetCode),
+      targetDec: resolvedTargetDec,
       requiredHoldYears: requiredHoldYears,
       isJumpTier: isJumpTier,
+      jumpOption: jumpOption,
       allowConsecutive: allowConsecutive,
       penaltyAppliedInExtra: penaltyAppliedInExtra,
       extraChecks: extraChecks,
@@ -962,19 +1033,35 @@
       } else if (pos.id === 'a16_2') {
         var salaryVal = ctx.salary;
         var meetsK3MinMap = salaryVal !== null && salaryVal !== undefined && salaryVal >= DATA.SALARY_THRESHOLDS.K3_MIN;
-        if (meetsK3MinMap && currentOrder < 10) {
-          // เงินเดือนถึงขั้นต่ำ คศ. 3 แล้ว -> ข้าม ต.ช. แสดงเส้นทาง ท.ม. -> ท.ช.
-          planSteps = [
-            { code: 'ท.ม.', note: 'เงินเดือน ≥ 19,860 บ. (ขอข้าม ต.ช. ได้เลย)', minGap: 2 },
-            { code: 'ท.ช.', note: 'เงินเดือน ≥ 19,860 บ. ครบ 5 ปี', k3Min5Years: true, minGap: 2 },
-          ];
-        } else {
-          planSteps = [
-            { code: 'ต.ช.', note: 'เริ่มต้นขอในระดับ คศ. ๒ (กรณีเงินเดือน < 19,860 บ.)' },
-            { code: 'ท.ม.', note: 'เงินเดือน ≥ 19,860 บ. (ขอข้าม ต.ช. ได้ทันที)', minGap: 2 },
-            { code: 'ท.ช.', note: 'เงินเดือน ≥ 19,860 บ. ครบ 5 ปี', k3Min5Years: true, minGap: 2 },
-          ];
-        }
+        var cutoffMap = getServiceCutoffDate(checkYearBE);
+        var has5YrsMap = Boolean(
+          meetsK3MinMap &&
+          salaryThresholdDate &&
+          hasCompletedFullYears(salaryThresholdDate, cutoffMap, 5 + penaltyYears)
+        );
+        planSteps = [
+          {
+            code: 'ต.ช.',
+            note: meetsK3MinMap && currentOrder < 10
+              ? 'ข้ามได้ตามเกณฑ์เงินเดือน ≥ 19,860 บ.'
+              : 'เริ่มต้นขอในระดับ คศ. ๒ (กรณีเงินเดือน < 19,860 บ.)',
+            skippedByRule: Boolean(meetsK3MinMap && currentOrder < 10),
+          },
+          {
+            code: 'ท.ม.',
+            note: has5YrsMap && currentOrder < 11
+              ? 'ข้ามได้ตามเกณฑ์เงินเดือน ≥ 19,860 บ. ครบ 5 ปี'
+              : 'เงินเดือน ≥ 19,860 บ. (ขอข้าม ต.ช. ได้ทันที)',
+            minGap: 2,
+            skippedByRule: Boolean(has5YrsMap && currentOrder < 11),
+          },
+          {
+            code: 'ท.ช.',
+            note: 'เงินเดือน ≥ 19,860 บ. ครบ 5 ปีบริบูรณ์',
+            k3Min5Years: true,
+            minGap: 2,
+          },
+        ];
       } else if (pos.id === 'a16_3') {
         planSteps = [{ code: 'ท.ช.', note: 'เริ่มต้นขอ ท.ช. ในวิทยฐานะชำนาญการพิเศษ' }];
       } else if (pos.id === 'a16_4') {
@@ -1044,6 +1131,10 @@
           estYear = lastGrantYearBE;
           prevYear = lastGrantYearBE;
         }
+      } else if (st.skippedByRule) {
+        state = 'skipped_by_rule';
+        estYear = null;
+        estYearLabel = 'ข้ามชั้นได้ตามเกณฑ์';
       } else if (!missingPrevGrant) {
         var extraPenalty = !firstFutureAppliedPenalty && currentOrder > 0 ? penaltyYears : 0;
         firstFutureAppliedPenalty = true;

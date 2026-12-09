@@ -485,6 +485,49 @@
                 </div>
               </div>
 
+              <!-- Dual-Option Comparison Box: แสดงทั้ง 2 ชั้นตราเมื่อเข้าเกณฑ์ขอข้ามชั้นตามระเบียบฯ -->
+              <div id="jump-comparison-box" class="hidden rounded-2xl border-2 border-gold-400/80 bg-gradient-to-br from-gold-50/70 via-white to-ivory-50 p-4 sm:p-5 space-y-3.5 break-inside-avoid">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                  <div class="flex items-center gap-2">
+                    <span class="w-7 h-7 rounded-lg bg-navy-800 text-gold-300 inline-flex items-center justify-center text-xs shrink-0">
+                      <i class="fa-solid fa-scale-balanced"></i>
+                    </span>
+                    <span class="text-xs sm:text-sm font-extrabold text-navy-900">เข้าเกณฑ์ขอข้ามชั้นตามระเบียบฯ (แสดงเปรียบเทียบทั้ง 2 กรณี)</span>
+                  </div>
+                  <span id="jump-clause-ref" class="px-2.5 py-0.5 rounded-full bg-navy-800 text-gold-300 text-[10px] font-bold"></span>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  <!-- Option 1: เรียงลำดับชั้นปกติ -->
+                  <div class="rounded-xl border border-slate-200 bg-white p-3.5 flex items-center gap-3">
+                    <div id="jump-normal-ribbon" class="shrink-0"></div>
+                    <div class="min-w-0">
+                      <span class="inline-block px-2 py-0.5 rounded-full bg-slate-100 text-slate-600 text-[10px] font-bold mb-1">1. เกณฑ์เรียงลำดับปกติ (ข้อ 11)</span>
+                      <div id="jump-normal-code" class="text-sm sm:text-base font-extrabold text-slate-800"></div>
+                      <div id="jump-normal-name" class="text-[11px] text-slate-500 truncate"></div>
+                    </div>
+                  </div>
+
+                  <!-- Option 2: สิทธิขอข้ามชั้นตามระเบียบฯ -->
+                  <div class="rounded-xl border-2 border-gold-400 bg-gold-50/60 p-3.5 flex items-center gap-3 shadow-sm">
+                    <div id="jump-target-ribbon" class="shrink-0"></div>
+                    <div class="min-w-0">
+                      <span class="inline-block px-2 py-0.5 rounded-full bg-navy-800 text-gold-300 text-[10px] font-bold mb-1">2. สิทธิขอข้ามชั้นตามเกณฑ์ (แนะนำ)</span>
+                      <div id="jump-target-code" class="text-sm sm:text-base font-extrabold text-navy-900"></div>
+                      <div id="jump-target-name" class="text-[11px] text-navy-700 font-medium truncate"></div>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="rounded-xl bg-white/90 border border-ivory-300 p-3 text-xs text-slate-700 leading-relaxed">
+                  <div class="font-bold text-navy-900 mb-0.5 flex items-center gap-1.5">
+                    <i class="fa-solid fa-circle-info text-gold-600"></i>
+                    <span>หมายเหตุเหตุผลที่สามารถขอข้ามชั้นได้อย่างถูกต้องตามระเบียบฯ</span>
+                  </div>
+                  <p id="jump-explanation-text"></p>
+                </div>
+              </div>
+
               <!-- 3-Column Executive Milestones Strip -->
               <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 break-inside-avoid">
                 <div class="rounded-2xl bg-white border border-ivory-200 p-3.5">
