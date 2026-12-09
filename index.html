@@ -1,0 +1,900 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>KBS Royal Honors — ระบบตรวจสอบสิทธิการขอพระราชทานเครื่องราชอิสริยาภรณ์</title>
+
+  <!-- SEO & Social Meta -->
+  <meta name="description" content="ระบบตรวจสอบสิทธิและวางแผนการขอพระราชทานเครื่องราชอิสริยาภรณ์ กลุ่มบริหารงานบุคคล โรงเรียนกาญจนาภิเษกวิทยาลัย กระบี่ อ้างอิงระเบียบสำนักนายกรัฐมนตรีฯ พ.ศ. 2564 (บัญชี ๑๖ และ บัญชี ๒๖)">
+  <meta name="keywords" content="เครื่องราชอิสริยาภรณ์, บัญชี 16, บัญชี 26, ข้าราชการครู, พนักงานราชการ, ระเบียบสำนักนายกรัฐมนตรี 2564, โรงเรียนกาญจนาภิเษกวิทยาลัย กระบี่">
+  <meta name="author" content="ว่าที่ ร.ต.ศรายุทธ พงค์ทองเมือง รองผู้อำนวยการกลุ่มบริหารงานบุคคล โรงเรียนกาญจนาภิเษกวิทยาลัย กระบี่">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="KBS Royal Honors — ระบบตรวจสอบสิทธิการขอพระราชทานเครื่องราชอิสริยาภรณ์">
+  <meta property="og:description" content="ตรวจสอบสิทธิรายบุคคลและคัดกรองทั้งโรงเรียน บัญชี ๑๖ (ข้าราชการครูฯ) และ บัญชี ๒๖ (พนักงานราชการ) ตามระเบียบฯ พ.ศ. 2564">
+  <meta property="og:locale" content="th_TH">
+
+  <!-- PWA Settings -->
+  <link rel="manifest" href="manifest.json">
+  <meta name="theme-color" content="#0f1d42">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="ตรวจสิทธิเครื่องราชฯ">
+  <link rel="icon" type="image/svg+xml" href="icons/icon.svg">
+  <link rel="icon" type="image/png" sizes="192x192" href="icons/app-icon-192.png">
+  <link rel="icon" type="image/png" sizes="512x512" href="icons/app-icon-512.png">
+  <link rel="apple-touch-icon" href="icons/app-icon-192.png">
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Prompt & Sarabun -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Prompt:wght@300;400;500;600;700&family=Sarabun:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <!-- Font Awesome Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+  <!-- SheetJS for Client-Side Excel/CSV Import & Export -->
+  <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Prompt', 'Sarabun', 'sans-serif'],
+            doc: ['Sarabun', 'Prompt', 'sans-serif'],
+          },
+          colors: {
+            navy: {
+              50: '#f0f4f8',
+              100: '#d9e2ec',
+              200: '#bcccdc',
+              300: '#9fb3c8',
+              600: '#1e3a8a',
+              700: '#172a5e',
+              800: '#0f1d42',
+              900: '#081129',
+              950: '#050b1c',
+            },
+            ivory: {
+              50: '#fcfbf8',
+              100: '#f4f1ea',
+              200: '#e9e3d5',
+              300: '#d9cca9',
+            },
+            gold: {
+              50: '#fffbeb',
+              100: '#fef3c7',
+              200: '#fde68a',
+              300: '#fcd34d',
+              400: '#fbbf24',
+              500: '#d99b1e',
+              600: '#b47b12',
+              700: '#925f0d',
+            },
+          },
+        },
+      },
+    };
+  </script>
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body class="min-h-screen flex flex-col antialiased">
+
+  <!-- Floating Return to e-Profile Button (Shown only when opened from KBS e-Profile) -->
+  <a id="btn-return-eprofile" href="https://kbe-eprofile.web.app" class="hidden fixed bottom-4 right-4 z-50 flex items-center gap-1.5 px-3.5 py-2 rounded-full bg-navy-900/95 hover:bg-black text-white border border-gold-400/40 shadow-xl backdrop-blur-md active:scale-95 transition no-print text-xs font-bold group cursor-pointer" title="ปิดหน้าต่างและกลับสู่ระบบ e-Profile">
+    <span class="w-5 h-5 rounded-full bg-rose-600 text-white flex items-center justify-center text-xs font-black">✕</span>
+    <span>กลับ e-Profile</span>
+  </a>
+
+  <!-- Top Gold Accent Rule -->
+  <div class="kbs-gold-rule no-print"></div>
+
+  <!-- Editorial Glassmorphic Top Navigation Bar -->
+  <header class="kbs-topbar sticky top-0 z-40 no-print">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3">
+      <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
+
+        <!-- Brand Identity -->
+        <div class="flex items-center justify-between gap-3">
+          <div class="flex items-center gap-3 min-w-0">
+            <div class="w-10 h-10 sm:w-11 sm:h-11 rounded-xl bg-navy-800 text-gold-400 flex items-center justify-center shrink-0 shadow-sm border border-gold-400/40">
+              <img src="icons/icon.svg" alt="ตรา KBS Royal Honors" class="w-full h-full rounded-xl object-cover">
+            </div>
+            <div class="min-w-0">
+              <div class="flex items-center gap-2">
+                <span class="text-sm sm:text-base font-extrabold text-navy-900 tracking-tight truncate">ระบบตรวจสอบสิทธิเครื่องราชอิสริยาภรณ์</span>
+                <span class="hidden sm:inline-flex items-center px-2 py-0.5 rounded-md bg-ivory-100 border border-ivory-300 text-navy-800 text-[10px] font-bold">พ.ศ. 2564</span>
+              </div>
+              <div class="text-[11px] text-slate-500 truncate">กลุ่มบริหารงานบุคคล • โรงเรียนกาญจนาภิเษกวิทยาลัย กระบี่</div>
+            </div>
+          </div>
+          <span class="sm:hidden inline-flex items-center px-2 py-0.5 rounded-md bg-ivory-100 border border-ivory-300 text-navy-800 text-[10px] font-bold shrink-0">พ.ศ. 2564</span>
+        </div>
+
+        <!-- 3-Mode Primary Navigation -->
+        <nav class="flex items-center gap-1.5 bg-ivory-100/90 p-1 rounded-2xl border border-ivory-200 overflow-x-auto no-scrollbar" aria-label="เมนูหลัก">
+          <button type="button" id="btn-mode-individual" class="nav-pill-active inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold whitespace-nowrap transition cursor-pointer">
+            <i class="fa-solid fa-user-shield text-gold-400"></i>
+            <span>ตรวจสอบรายบุคคล</span>
+          </button>
+          <button type="button" id="btn-mode-batch" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold text-slate-700 hover:bg-white/80 whitespace-nowrap transition cursor-pointer">
+            <i class="fa-solid fa-file-excel text-emerald-600"></i>
+            <span>คัดกรองทั้งโรงเรียน (Excel/CSV)</span>
+          </button>
+          <button type="button" id="btn-mode-reference" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold text-slate-700 hover:bg-white/80 whitespace-nowrap transition cursor-pointer">
+            <i class="fa-solid fa-medal text-gold-600"></i>
+            <span>คลังแพรแถบ &amp; ระเบียบฯ</span>
+          </button>
+        </nav>
+
+      </div>
+    </div>
+  </header>
+
+  <!-- Print-only Official Document Header (Individual Mode) -->
+  <div class="print-only max-w-4xl mx-auto px-4 pt-2 pb-4 border-b-2 border-navy-800 mb-4">
+    <div class="flex items-center justify-between">
+      <div>
+        <div class="text-xs font-semibold text-slate-600">กลุ่มบริหารงานบุคคล โรงเรียนกาญจนาภิเษกวิทยาลัย กระบี่</div>
+        <h2 class="text-xl font-bold text-navy-900 mt-0.5">แบบรายงานผลการตรวจสอบสิทธิการขอพระราชทานเครื่องราชอิสริยาภรณ์</h2>
+        <div class="text-xs text-slate-600 mt-0.5">อ้างอิง ระเบียบสำนักนายกรัฐมนตรีว่าด้วยการขอพระราชทานเครื่องราชอิสริยาภรณ์ฯ พ.ศ. 2564</div>
+      </div>
+      <div class="text-right text-xs text-slate-500">
+        <div>วันที่พิมพ์เอกสาร</div>
+        <div id="print-date-text" class="font-semibold text-slate-800"></div>
+      </div>
+    </div>
+    <div id="print-profile-summary" class="mt-3 p-3 rounded-lg bg-slate-50 border border-slate-200 text-xs grid grid-cols-2 gap-y-1.5 gap-x-4"></div>
+  </div>
+
+  <!-- Main Workspace -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-5 sm:py-6">
+
+    <!-- ==================== MODE 1: ตรวจสอบสิทธิรายบุคคล ==================== -->
+    <div id="section-mode-individual" class="space-y-6">
+
+      <!-- Original KBS Royal Showcase Hero Strip featuring the real studio ribbon photo -->
+      <section class="kbs-hero-surface rounded-3xl p-5 sm:p-6 text-white overflow-hidden no-print">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-center">
+          <div class="lg:col-span-5 space-y-2.5">
+            <div class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-white/10 border border-gold-400/30 text-gold-300 text-[11px] font-semibold">
+              <i class="fa-solid fa-scale-balanced"></i>
+              <span>ระเบียบสำนักนายกรัฐมนตรีฯ พ.ศ. 2564 • บัญชี ๑๖ &amp; ๒๖</span>
+            </div>
+            <h1 class="text-xl sm:text-2xl font-bold leading-snug tracking-tight">
+              วางแผนและตรวจสอบสิทธิ<span class="text-gold-300">เครื่องราชอิสริยาภรณ์</span>อย่างแม่นยำ
+            </h1>
+            <p class="text-xs sm:text-sm text-slate-200/90 leading-relaxed">
+              รองรับข้าราชการครูฯ ตำแหน่งที่มีใบอนุญาตประกอบวิชาชีพ (บัญชี ๑๖) และพนักงานราชการ (บัญชี ๒๖) คำนวณครบทั้งเกณฑ์ 5 ปี/3 ปี เงินเดือน คศ. ๓ ปีเกษียณ และข้อ 18
+            </p>
+            <div class="flex flex-wrap items-center gap-2 pt-1">
+              <button type="button" id="btn-sample-teacher" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-gold-400 hover:bg-gold-300 text-navy-950 text-xs font-bold shadow-sm transition cursor-pointer">
+                <i class="fa-solid fa-graduation-cap"></i>
+                <span>ทดลอง: ครู คศ.2</span>
+              </button>
+              <button type="button" id="btn-sample-director" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white/15 hover:bg-white/25 text-white border border-white/20 text-xs font-semibold transition cursor-pointer">
+                <i class="fa-solid fa-award text-gold-300"></i>
+                <span>ทดลอง: ผอ. คศ.3 ปีเกษียณ</span>
+              </button>
+              <button type="button" id="btn-sample-emp" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white/15 hover:bg-white/25 text-white border border-white/20 text-xs font-semibold transition cursor-pointer">
+                <i class="fa-solid fa-id-badge text-emerald-300"></i>
+                <span>ทดลอง: พนักงานราชการ</span>
+              </button>
+              <button type="button" id="btn-reset-form" class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl bg-black/20 hover:bg-black/35 text-slate-200 text-xs font-medium transition cursor-pointer" title="ล้างข้อมูลทั้งหมด">
+                <i class="fa-solid fa-rotate-left"></i>
+                <span>ล้างค่า</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Real Studio Ribbon Photo Showcase Banner -->
+          <div class="lg:col-span-7">
+            <div class="rounded-2xl bg-white p-2.5 sm:p-3 shadow-lg border border-gold-300/50">
+              <img src="images/ribbons-showcase.png" alt="แพรแถบเครื่องราชอิสริยาภรณ์ จ.ม. จ.ช. ต.ม. ต.ช. ท.ม. ท.ช. ป.ม." class="w-full h-auto rounded-xl object-contain">
+              <div class="flex items-center justify-between text-[11px] text-slate-500 px-1 pt-2">
+                <span class="font-medium text-navy-800"><i class="fa-solid fa-sparkles text-gold-500 mr-1"></i>ภาพแพรแถบมาตรฐาน (จ.ม. – ป.ม.)</span>
+                <button type="button" id="btn-open-gallery-shortcut" class="text-navy-700 hover:text-gold-700 font-bold transition cursor-pointer">
+                  ดูครบทั้ง 16 ชั้นตรา <i class="fa-solid fa-arrow-right ml-0.5 text-[10px]"></i>
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Validation Alert Banner -->
+      <div id="form-error-banner" class="hidden rounded-2xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-800 flex items-start gap-2.5 no-print" role="alert">
+        <i class="fa-solid fa-circle-exclamation text-rose-600 mt-0.5"></i>
+        <div id="form-error-text" class="flex-1 text-xs sm:text-sm font-medium"></div>
+      </div>
+
+      <!-- Main Executive Split Layout: Form (Left 5 cols) + Museum Certificate Result (Right 7 cols) -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+
+        <!-- LEFT COLUMN: 3-Step Visual Profile Builder -->
+        <form id="eligibility-form" novalidate class="lg:col-span-5 space-y-4 no-print">
+
+          <!-- Step Card 1: ประเภทบุคลากรและระดับตำแหน่ง -->
+          <section class="bg-white rounded-2xl border border-ivory-200 card-elevated p-4 sm:p-5 space-y-4">
+            <div class="flex items-center justify-between">
+              <div class="flex items-center gap-2.5">
+                <span class="w-7 h-7 rounded-lg bg-navy-800 text-gold-300 text-xs font-extrabold inline-flex items-center justify-center">01</span>
+                <h2 class="text-sm sm:text-base font-bold text-navy-900">ประเภทบุคลากรและวิทยฐานะ</h2>
+              </div>
+              <span class="text-[11px] text-slate-400 font-medium">เลือกบัญชี</span>
+            </div>
+
+            <!-- Visual 2-Card Account Selector (Synced with hidden/select input-account) -->
+            <div class="grid grid-cols-2 gap-2.5">
+              <button type="button" id="card-choice-acc16" class="account-choice-card is-selected rounded-2xl p-3 text-left cursor-pointer">
+                <div class="flex items-center justify-between mb-1.5">
+                  <span class="w-8 h-8 rounded-xl bg-navy-800 text-gold-300 inline-flex items-center justify-center text-sm">
+                    <i class="fa-solid fa-chalkboard-user"></i>
+                  </span>
+                  <span class="px-2 py-0.5 rounded-full bg-navy-100 text-navy-800 text-[10px] font-bold">บัญชี ๑๖</span>
+                </div>
+                <div class="text-xs sm:text-sm font-bold text-navy-900 leading-tight">ข้าราชการครูฯ</div>
+                <div class="text-[10px] text-slate-500 mt-0.5 leading-snug">มีใบอนุญาตประกอบวิชาชีพ</div>
+              </button>
+
+              <button type="button" id="card-choice-acc26" class="account-choice-card rounded-2xl p-3 text-left cursor-pointer">
+                <div class="flex items-center justify-between mb-1.5">
+                  <span class="w-8 h-8 rounded-xl bg-emerald-700 text-white inline-flex items-center justify-center text-sm">
+                    <i class="fa-solid fa-id-card-clip"></i>
+                  </span>
+                  <span class="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-[10px] font-bold">บัญชี ๒๖</span>
+                </div>
+                <div class="text-xs sm:text-sm font-bold text-navy-900 leading-tight">พนักงานราชการ</div>
+                <div class="text-[10px] text-slate-500 mt-0.5 leading-snug">ตามสัญญาจ้างส่วนราชการ</div>
+              </button>
+            </div>
+            <select id="input-account" class="sr-only" aria-label="ประเภทบุคลากร">
+              <option value="account16">ข้าราชการครูและบุคลากรทางการศึกษา (บัญชี ๑๖)</option>
+              <option value="account26">พนักงานราชการ (บัญชี ๒๖)</option>
+            </select>
+
+            <!-- Position Dropdown -->
+            <div>
+              <label for="input-position" class="block text-xs font-semibold text-slate-700 mb-1.5">
+                ระดับตำแหน่ง / วิทยฐานะปัจจุบัน <span class="text-rose-500">*</span>
+              </label>
+              <select id="input-position" class="form-control w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-xs sm:text-sm text-slate-800"></select>
+              <p id="position-rule-hint" class="text-[11px] text-navy-700/80 bg-ivory-100/80 rounded-xl px-3 py-2 mt-2 border border-ivory-200 leading-relaxed"></p>
+            </div>
+          </section>
+
+          <!-- Step Card 2: ประวัติรับราชการ เงินเดือน และชั้นตราเดิม -->
+          <section class="bg-white rounded-2xl border border-ivory-200 card-elevated p-4 sm:p-5 space-y-4">
+            <div class="flex items-center justify-between">
+              <div class="flex items-center gap-2.5">
+                <span class="w-7 h-7 rounded-lg bg-navy-800 text-gold-300 text-xs font-extrabold inline-flex items-center justify-center">02</span>
+                <h2 class="text-sm sm:text-base font-bold text-navy-900">ประวัติปฏิบัติงานและชั้นตราเดิม</h2>
+              </div>
+              <span class="text-[11px] text-slate-400 font-medium">ข้อมูลคำนวณ</span>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+              <div>
+                <label for="input-start-date" class="block text-xs font-semibold text-slate-700 mb-1">
+                  <span id="label-start-date">วันบรรจุรับราชการ</span> <span class="text-rose-500">*</span>
+                </label>
+                <input type="date" id="input-start-date" class="form-control w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm text-slate-800">
+                <div id="helper-start-date" class="text-[11px] text-navy-600 font-medium mt-1 min-h-[16px]"></div>
+              </div>
+              <div>
+                <label for="input-position-date" class="block text-xs font-semibold text-slate-700 mb-1">
+                  วันที่ได้วิทยฐานะ / ระดับนี้
+                </label>
+                <input type="date" id="input-position-date" class="form-control w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm text-slate-800">
+                <div id="helper-position-date" class="text-[11px] text-slate-500 mt-1 min-h-[16px]"></div>
+              </div>
+            </div>
+
+            <!-- Salary Section (Account 16) -->
+            <div id="salary-section-box" class="rounded-2xl bg-ivory-100/90 border border-ivory-300/90 p-3.5 space-y-2.5">
+              <div class="flex items-center justify-between gap-2">
+                <span class="text-xs font-bold text-navy-900 flex items-center gap-1.5">
+                  <i class="fa-solid fa-baht-sign text-gold-600"></i>
+                  <span>ข้อมูลเงินเดือน (อ้างอิงเกณฑ์ คศ. ๓)</span>
+                </span>
+                <span id="salary-badge-req" class="hidden px-2 py-0.5 rounded-full bg-gold-200 text-navy-900 text-[10px] font-bold">จำเป็นสำหรับตำแหน่งนี้</span>
+              </div>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div>
+                  <label for="input-salary" class="block text-[11px] font-semibold text-slate-600 mb-1">เงินเดือนปัจจุบัน (บาท)</label>
+                  <input type="number" id="input-salary" min="0" step="10" placeholder="เช่น 34520" class="form-control w-full rounded-xl border border-ivory-300 bg-white px-3 py-2 text-sm text-slate-800">
+                </div>
+                <div>
+                  <label for="input-salary-date" class="block text-[11px] font-semibold text-slate-600 mb-1">
+                    <span id="label-salary-date">วันที่เงินเดือนถึงขั้นต่ำ คศ. ๓</span>
+                  </label>
+                  <input type="date" id="input-salary-date" class="form-control w-full rounded-xl border border-ivory-300 bg-white px-3 py-2 text-sm text-slate-800">
+                  <div id="helper-salary-date" class="text-[11px] text-navy-700 mt-1 min-h-[14px]"></div>
+                </div>
+              </div>
+              <p id="salary-section-note" class="text-[11px] text-slate-600 leading-relaxed"></p>
+            </div>
+
+            <!-- Employee Contract Note (Account 26) -->
+            <div id="emp-contract-note" class="hidden rounded-2xl bg-emerald-50/70 border border-emerald-200 p-3.5 text-xs text-emerald-950 leading-relaxed">
+              <div class="font-bold flex items-center gap-1.5 mb-1">
+                <i class="fa-solid fa-file-signature text-emerald-600"></i>
+                <span>หลักเกณฑ์เฉพาะพนักงานราชการ (บัญชี ๒๖)</span>
+              </div>
+              <p>ต้องเป็นพนักงานราชการตามสัญญาจ้างและมีลักษณะงานเทียบเท่าหมวดฝีมือขึ้นไป ปฏิบัติงานติดต่อกันครบ <strong>5 ปีบริบูรณ์</strong> (ลำดับ 1–4) หรือ <strong>3 ปีบริบูรณ์</strong> (ลำดับ 5–7) ภายในวันที่ 28 พ.ค.</p>
+            </div>
+
+            <!-- Current Tier + Mini Real Photo Preview -->
+            <div>
+              <label for="input-current-tier" class="block text-xs font-semibold text-slate-700 mb-1.5">
+                ชั้นเครื่องราชอิสริยาภรณ์ที่ได้รับล่าสุด <span class="text-rose-500">*</span>
+              </label>
+              <div class="flex items-center gap-2.5">
+                <select id="input-current-tier" class="form-control flex-1 min-w-0 rounded-xl border border-slate-300 bg-white px-3 py-2.5 text-xs sm:text-sm text-slate-800"></select>
+                <div id="mini-current-ribbon" class="shrink-0"></div>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+              <div>
+                <label for="input-last-grant-date" class="block text-xs font-semibold text-slate-700 mb-1">
+                  วันที่ได้รับชั้นตราเดิม
+                </label>
+                <input type="date" id="input-last-grant-date" class="form-control w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm text-slate-800 disabled:bg-slate-100 disabled:text-slate-400">
+                <div id="helper-last-grant-date" class="text-[11px] text-slate-500 mt-1 min-h-[16px]">ปกติคือ 28 ก.ค. ของปี พ.ศ. ที่ได้รับ</div>
+              </div>
+              <div>
+                <label for="input-check-year" class="block text-xs font-semibold text-slate-700 mb-1">
+                  ปี พ.ศ. ที่ต้องการตรวจสอบ <span class="text-rose-500">*</span>
+                </label>
+                <select id="input-check-year" class="form-control w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm font-bold text-navy-900"></select>
+                <div id="helper-check-year" class="text-[11px] text-navy-600 mt-1 min-h-[16px]"></div>
+              </div>
+            </div>
+          </section>
+
+          <!-- Step Card 3: เงื่อนไขเพิ่มเติม (เกษียณอายุ / ข้อ 12 / ข้อ 18) -->
+          <section class="bg-white rounded-2xl border border-ivory-200 card-elevated overflow-hidden">
+            <button type="button" id="btn-toggle-advanced" class="w-full px-4 sm:px-5 py-3.5 flex items-center justify-between text-left hover:bg-ivory-50 transition cursor-pointer">
+              <span class="flex items-center gap-2.5">
+                <span class="w-7 h-7 rounded-lg bg-ivory-200 text-navy-800 text-xs font-extrabold inline-flex items-center justify-center">03</span>
+                <span>
+                  <span class="block text-xs sm:text-sm font-bold text-navy-900">วันเกิด/ปีเกษียณ และเงื่อนไขข้อ 12 / ข้อ 18</span>
+                  <span class="block text-[11px] text-slate-500">ใช้ตรวจสอบปีเกษียณ, โทษวินัย หรือผลประเมินต่ำกว่าดี</span>
+                </span>
+              </span>
+              <i id="icon-toggle-advanced" class="fa-solid fa-chevron-down text-slate-400 text-xs transition-transform"></i>
+            </button>
+
+            <div id="panel-advanced" class="hidden px-4 sm:px-5 pb-4 pt-2 border-t border-ivory-200 space-y-3.5 bg-ivory-50/50">
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div>
+                  <label for="input-birth-date" class="block text-xs font-semibold text-slate-700 mb-1">วันเดือนปีเกิด</label>
+                  <input type="date" id="input-birth-date" class="form-control w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm text-slate-800">
+                  <div id="helper-retire-year" class="text-[11px] text-navy-700 font-medium mt-1 min-h-[14px]"></div>
+                </div>
+                <div>
+                  <label for="input-retire-year" class="block text-xs font-semibold text-slate-700 mb-1">หรือระบุปีเกษียณ (พ.ศ.)</label>
+                  <input type="number" id="input-retire-year" min="2560" max="2620" placeholder="เช่น 2570" class="form-control w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm text-slate-800">
+                </div>
+              </div>
+
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div>
+                  <label for="input-discipline-penalty" class="block text-xs font-semibold text-slate-700 mb-1">ถูกลงโทษทางวินัย (ข้อ 18(1))</label>
+                  <select id="input-discipline-penalty" class="form-control w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs sm:text-sm text-slate-800">
+                    <option value="0">ไม่มี (0 กรณี)</option>
+                    <option value="1">1 กรณี (+1 ปี)</option>
+                    <option value="2">2 กรณี (+2 ปี)</option>
+                    <option value="3">3 กรณี (+3 ปี)</option>
+                  </select>
+                </div>
+                <div>
+                  <label for="input-eval-penalty" class="block text-xs font-semibold text-slate-700 mb-1">ผลประเมินต่ำกว่าระดับดี (ข้อ 18(2))</label>
+                  <select id="input-eval-penalty" class="form-control w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs sm:text-sm text-slate-800">
+                    <option value="0">ไม่มี (ระดับดีขึ้นไป)</option>
+                    <option value="1">1 ปี (+1 ปี)</option>
+                    <option value="2">2 ปี (+2 ปี)</option>
+                    <option value="3">3 ปี (+3 ปี)</option>
+                  </select>
+                </div>
+              </div>
+
+              <label class="flex items-start gap-2.5 p-3 rounded-xl bg-white border border-slate-200 cursor-pointer hover:border-rose-300 transition">
+                <input type="checkbox" id="input-disqualification" class="mt-0.5 rounded border-slate-300 text-rose-600 focus:ring-rose-500">
+                <span class="text-xs text-slate-700 leading-relaxed">
+                  <strong>มีลักษณะต้องห้ามตามข้อ 12</strong> (อยู่ระหว่างสอบสวนวินัยอย่างร้ายแรง / คดีอาญา / ไต่สวน ป.ป.ช. หรือเคยถูกเรียกคืนเครื่องราชฯ)
+                </span>
+              </label>
+            </div>
+          </section>
+
+          <!-- Submit CTA with Spinner & Disable Protection -->
+          <button type="submit" id="btn-submit-check" class="w-full inline-flex items-center justify-center gap-2 px-5 py-3.5 rounded-2xl bg-gradient-to-r from-navy-800 via-navy-700 to-navy-600 hover:from-navy-900 hover:to-navy-700 text-white font-bold text-sm shadow-md hover:shadow-lg active:scale-[0.99] disabled:opacity-65 disabled:cursor-not-allowed transition cursor-pointer border border-gold-400/30">
+            <span id="btn-submit-spinner" class="btn-spinner hidden"></span>
+            <i id="btn-submit-icon" class="fa-solid fa-shield-check text-gold-300"></i>
+            <span id="btn-submit-text">ประมวลผลและออกใบตรวจสอบสิทธิ</span>
+          </button>
+        </form>
+
+        <!-- RIGHT COLUMN: Museum-Ivory Executive Result Certificate -->
+        <section id="result-column" class="lg:col-span-7 print-full-width space-y-5">
+
+          <div class="ivory-certificate rounded-3xl overflow-hidden animate-fade-up">
+
+            <!-- Architectural Left-Accent Status Header (Original, NOT a full-bleed orange block!) -->
+            <div id="result-banner" class="p-5 sm:p-6 border-b border-ivory-200 bg-white border-l-[6px] border-l-amber-500">
+              <div class="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-3">
+                <div class="flex items-start gap-3.5">
+                  <div id="result-status-icon" class="w-11 h-11 rounded-2xl bg-amber-100 text-amber-700 flex items-center justify-center text-xl shrink-0">
+                    <i class="fa-solid fa-hourglass-half"></i>
+                  </div>
+                  <div>
+                    <div class="flex flex-wrap items-center gap-2">
+                      <span class="text-[11px] font-bold uppercase tracking-wider text-slate-400">สรุปผลตรวจสอบสิทธิ</span>
+                      <span id="result-cycle-label" class="px-2.5 py-0.5 rounded-full bg-navy-50 text-navy-800 text-[11px] font-bold border border-navy-200/70">รอบปี พ.ศ. 2570</span>
+                    </div>
+                    <h2 id="result-status-title" class="text-lg sm:text-xl font-extrabold text-navy-900 leading-snug mt-1">
+                      กำลังเตรียมข้อมูลตรวจสอบ...
+                    </h2>
+                    <p id="result-status-subtitle" class="text-xs sm:text-sm text-slate-600 mt-0.5"></p>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Museum Ivory Photographic Medal Stage -->
+            <div class="p-5 sm:p-6 space-y-5">
+              <div class="ivory-medal-stage rounded-2xl p-4 sm:p-5 break-inside-avoid">
+                <div class="grid grid-cols-1 sm:grid-cols-11 gap-4 items-center">
+                  <!-- Current Ribbon -->
+                  <div class="sm:col-span-5 text-center">
+                    <div class="text-[11px] font-bold uppercase tracking-wide text-slate-500 mb-2.5">ชั้นตราเดิมที่ได้รับ</div>
+                    <div id="current-ribbon-box" class="flex justify-center mb-2.5"></div>
+                    <div id="current-tier-code" class="text-base font-extrabold text-navy-900">ยังไม่ได้รับ</div>
+                    <div id="current-tier-name" class="text-xs text-slate-500 mt-0.5">ยังไม่ได้รับเครื่องราชอิสริยาภรณ์</div>
+                  </div>
+
+                  <!-- Gold Progression Divider -->
+                  <div class="sm:col-span-1 flex justify-center">
+                    <span class="w-10 h-10 rounded-full bg-navy-800 text-gold-300 inline-flex items-center justify-center shadow-sm border-2 border-gold-300/60 rotate-90 sm:rotate-0">
+                      <i class="fa-solid fa-angles-right"></i>
+                    </span>
+                  </div>
+
+                  <!-- Target Ribbon -->
+                  <div id="target-tier-card" class="sm:col-span-5 text-center">
+                    <div class="text-[11px] font-bold uppercase tracking-wide text-gold-700 mb-2.5">ชั้นตราเป้าหมายถัดไป</div>
+                    <div id="target-ribbon-box" class="flex justify-center mb-2.5"></div>
+                    <div id="target-tier-code" class="text-xl font-extrabold text-navy-900">ต.ม.</div>
+                    <div id="target-tier-name" class="text-xs font-medium text-slate-600 mt-0.5">ชั้นที่ 3 แห่งมงกุฎไทย</div>
+                  </div>
+                </div>
+
+                <!-- Target Rule Description Strip -->
+                <div class="mt-4 pt-3.5 border-t border-ivory-300/80 text-center sm:text-left flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+                  <div>
+                    <div id="target-full-title" class="text-sm sm:text-base font-bold text-navy-900"></div>
+                    <p id="target-rule-desc" class="text-xs text-slate-600 mt-0.5 leading-relaxed"></p>
+                  </div>
+                  <span id="projected-year-badge" class="inline-flex items-center justify-center gap-1.5 px-3 py-1.5 rounded-xl bg-navy-800 text-gold-300 text-xs font-bold shrink-0">
+                    <i class="fa-regular fa-calendar-check"></i>
+                    <span id="projected-year-text">คาดว่าครบเกณฑ์ พ.ศ. 2570</span>
+                  </span>
+                </div>
+              </div>
+
+              <!-- 3-Column Executive Milestones Strip -->
+              <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 break-inside-avoid">
+                <div class="rounded-2xl bg-white border border-ivory-200 p-3.5">
+                  <div class="text-[11px] text-slate-500 flex items-center gap-1.5">
+                    <i class="fa-solid fa-clock-rotate-left text-navy-600"></i>
+                    <span>อายุงานถึงวันตัดยอด</span>
+                  </div>
+                  <div id="result-service-label" class="text-sm font-extrabold text-navy-900 mt-1">ไม่ระบุวันบรรจุ</div>
+                  <div class="text-[10px] text-slate-400 mt-0.5">ตัดยอด <span id="date-cutoff-text"></span></div>
+                </div>
+
+                <div class="rounded-2xl bg-white border border-ivory-200 p-3.5">
+                  <div class="text-[11px] text-slate-500 flex items-center gap-1.5">
+                    <i class="fa-solid fa-paper-plane text-gold-600"></i>
+                    <span>ส่งเอกสาร สลค. (ข้อ 13)</span>
+                  </div>
+                  <div id="date-submit-text" class="text-sm font-extrabold text-navy-900 mt-1"></div>
+                  <div class="text-[10px] text-slate-400 mt-0.5">ก่อนวันเฉลิมฯ ไม่น้อยกว่า 90 วัน</div>
+                </div>
+
+                <div class="rounded-2xl bg-white border border-ivory-200 p-3.5">
+                  <div class="text-[11px] text-slate-500 flex items-center gap-1.5">
+                    <i class="fa-solid fa-crown text-gold-600"></i>
+                    <span>วันพระราชพิธีเฉลิมฯ</span>
+                  </div>
+                  <div id="date-royal-text" class="text-sm font-extrabold text-navy-900 mt-1"></div>
+                  <div class="text-[10px] text-slate-400 mt-0.5">ต้องดำรงตำแหน่งอยู่ (ข้อ 17)</div>
+                </div>
+              </div>
+
+              <!-- Warnings Box (if any) -->
+              <div id="warnings-container" class="hidden rounded-2xl border border-rose-200 bg-rose-50 p-4 space-y-1.5 break-inside-avoid">
+                <div class="text-xs sm:text-sm font-bold text-rose-900 flex items-center gap-1.5">
+                  <i class="fa-solid fa-triangle-exclamation text-rose-600"></i>
+                  <span>ข้อควรระวังเพิ่มเติมตามระเบียบฯ</span>
+                </div>
+                <ul id="warnings-list" class="list-disc list-inside text-xs text-rose-800 space-y-1 leading-relaxed"></ul>
+              </div>
+
+              <!-- Interactive Sub-Tabs for Clean, Scannable Result Workspace -->
+              <div class="flex items-center gap-1.5 bg-ivory-100 p-1 rounded-2xl border border-ivory-200 overflow-x-auto no-scrollbar no-print">
+                <button type="button" data-result-tab="checks" class="result-subtab-btn subtab-active flex-1 px-3 py-2 rounded-xl text-xs font-bold whitespace-nowrap transition cursor-pointer">
+                  <i class="fa-solid fa-list-check mr-1"></i>เงื่อนไขที่ตรวจสอบ
+                </button>
+                <button type="button" data-result-tab="roadmap" class="result-subtab-btn flex-1 px-3 py-2 rounded-xl text-xs font-bold text-slate-600 hover:bg-white/70 whitespace-nowrap transition cursor-pointer">
+                  <i class="fa-solid fa-route mr-1"></i>เส้นทางความก้าวหน้า
+                </button>
+                <button type="button" data-result-tab="docs" class="result-subtab-btn flex-1 px-3 py-2 rounded-xl text-xs font-bold text-slate-600 hover:bg-white/70 whitespace-nowrap transition cursor-pointer">
+                  <i class="fa-solid fa-folder-open mr-1"></i>เช็กลิสต์เอกสาร
+                </button>
+              </div>
+
+              <!-- Sub-Tab Panel A: Condition Checklist & Guidance -->
+              <div id="subpanel-checks" class="print-expand-panel space-y-4">
+                <div class="break-inside-avoid">
+                  <h3 class="text-xs sm:text-sm font-bold text-navy-900 mb-2.5 flex items-center gap-2">
+                    <i class="fa-solid fa-clipboard-check text-navy-600"></i>
+                    <span>ผลการตรวจสอบคุณสมบัติตามระเบียบสำนักนายกรัฐมนตรีฯ พ.ศ. 2564</span>
+                  </h3>
+                  <div id="checklist-container" class="space-y-2"></div>
+                </div>
+
+                <div id="advice-container" class="hidden rounded-2xl border border-navy-200/80 bg-navy-50/60 p-4 break-inside-avoid">
+                  <div class="text-xs sm:text-sm font-bold text-navy-900 flex items-center gap-1.5 mb-1.5">
+                    <i class="fa-solid fa-lightbulb text-gold-600"></i>
+                    <span>คำแนะนำและข้อสังเกตประกอบการพิจารณา</span>
+                  </div>
+                  <ul id="advice-list" class="space-y-1.5 text-xs text-slate-700 leading-relaxed"></ul>
+                </div>
+              </div>
+
+              <!-- Sub-Tab Panel B: Future Roadmap -->
+              <div id="subpanel-roadmap" class="hidden print-expand-panel space-y-3 break-inside-avoid">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                  <h3 class="text-xs sm:text-sm font-bold text-navy-900 flex items-center gap-2">
+                    <i class="fa-solid fa-route text-gold-600"></i>
+                    <span>ไทม์ไลน์คาดการณ์ชั้นตราในตำแหน่งปัจจุบัน</span>
+                  </h3>
+                  <span id="roadmap-account-badge" class="px-2.5 py-0.5 rounded-full bg-ivory-100 text-navy-800 text-[11px] font-bold border border-ivory-300"></span>
+                </div>
+                <div id="roadmap-container" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-3"></div>
+              </div>
+
+              <!-- Sub-Tab Panel C: Document Checklist + Print Certification -->
+              <div id="subpanel-docs" class="hidden print-expand-panel space-y-3 break-inside-avoid">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                  <h3 class="text-xs sm:text-sm font-bold text-navy-900 flex items-center gap-2">
+                    <i class="fa-solid fa-folder-open text-navy-700"></i>
+                    <span>เช็กลิสต์เอกสารประกอบการเสนอขอ (ยื่นกลุ่มบริหารงานบุคคล)</span>
+                  </h3>
+                  <span class="px-2.5 py-0.5 rounded-full bg-ivory-100 text-slate-600 text-[11px] font-semibold">ข้อ 10 &amp; ข้อ 12</span>
+                </div>
+                <div id="doc-checklist-container" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5"></div>
+
+                <!-- Print-only Self-Certification & Signatures (ข้อ 12 วรรคสอง) -->
+                <div class="print-only mt-5 pt-4 border-t border-slate-300 text-xs text-slate-700 space-y-4">
+                  <div class="p-3 rounded-lg bg-slate-50 border border-slate-200 leading-relaxed">
+                    <strong>คำรับรองคุณสมบัติตนเอง (ตามข้อ 12 วรรคสอง แห่งระเบียบสำนักนายกรัฐมนตรีฯ พ.ศ. 2564):</strong>
+                    ข้าพเจ้าขอรับรองว่าข้อมูลข้างต้นเป็นความจริง และข้าพเจ้าเป็นผู้มีคุณสมบัติครบถ้วน ไม่มีลักษณะต้องห้ามตามข้อ 12 แห่งระเบียบสำนักนายกรัฐมนตรีฯ พ.ศ. 2564
+                  </div>
+                  <div class="grid grid-cols-2 gap-8 pt-4 text-center">
+                    <div>
+                      <div class="mb-6">ลงชื่อ ............................................................ ผู้ขอรับการตรวจสอบ</div>
+                      <div>( ............................................................ )</div>
+                      <div class="mt-1 text-slate-500">วันที่ ......... / ..................... / .............</div>
+                    </div>
+                    <div>
+                      <div class="mb-6">ลงชื่อ ............................................................ เจ้าหน้าที่งานบุคคล</div>
+                      <div>( ............................................................ )</div>
+                      <div class="mt-1 text-slate-500">กลุ่มบริหารงานบุคคล โรงเรียนกาญจนาภิเษกวิทยาลัย กระบี่</div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Action Bar -->
+              <div class="flex flex-wrap items-center justify-between gap-2.5 pt-4 border-t border-ivory-200 no-print">
+                <span class="text-[11px] text-slate-400">
+                  * ผลวิเคราะห์เบื้องต้น กรุณายืนยันกับทะเบียนประวัติ ก.พ.7 / ก.ค.ศ.16
+                </span>
+                <div class="flex items-center gap-2">
+                  <button type="button" id="btn-copy-summary" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-white hover:bg-ivory-100 text-slate-700 border border-ivory-300 text-xs font-semibold transition cursor-pointer">
+                    <i class="fa-regular fa-copy"></i>
+                    <span>คัดลอกสรุปผล</span>
+                  </button>
+                  <button type="button" id="btn-print-report" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-navy-800 hover:bg-navy-900 text-white text-xs font-bold shadow-sm transition cursor-pointer">
+                    <i class="fa-solid fa-print text-gold-400"></i>
+                    <span>พิมพ์ใบสรุปคุณสมบัติ (A4)</span>
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+      </div>
+    </div>
+    <!-- ==================== END MODE 1 ==================== -->
+
+    <!-- ==================== MODE 2: คัดกรองทั้งโรงเรียน (Excel/CSV) ==================== -->
+    <div id="section-mode-batch" class="hidden space-y-5">
+
+      <!-- Print-only Batch Report Header -->
+      <div class="print-batch-only border-b-2 border-navy-800 pb-3 mb-4">
+        <div class="flex items-center justify-between">
+          <div>
+            <div class="text-xs font-semibold text-slate-600">กลุ่มบริหารงานบุคคล โรงเรียนกาญจนาภิเษกวิทยาลัย กระบี่</div>
+            <h2 class="text-lg font-bold text-navy-900">รายงานผลการคัดกรองสิทธิการขอพระราชทานเครื่องราชอิสริยาภรณ์ (รายชื่อทั้งโรงเรียน)</h2>
+            <div class="text-xs text-slate-600">อ้างอิง ระเบียบสำนักนายกรัฐมนตรีฯ พ.ศ. 2564 (บัญชี ๑๖ และ บัญชี ๒๖) • <strong id="print-batch-year"></strong></div>
+          </div>
+          <div class="text-right text-xs text-slate-500">
+            <div>วันที่พิมพ์รายงาน</div>
+            <div id="print-batch-date" class="font-semibold text-slate-800"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Control & Upload Card -->
+      <section class="ivory-certificate rounded-3xl p-5 sm:p-6 no-print">
+        <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4 pb-4 mb-4 border-b border-ivory-200">
+          <div>
+            <div class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-[11px] font-bold mb-1">
+              <i class="fa-solid fa-lock"></i>
+              <span>ประมวลผลบนอุปกรณ์ 100% ไม่เก็บฐานข้อมูล</span>
+            </div>
+            <h2 class="text-lg sm:text-xl font-extrabold text-navy-900">
+              โหมดงานบุคคล — คัดกรองสิทธิบุคลากรทั้งโรงเรียน (Excel / CSV)
+            </h2>
+            <p class="text-xs sm:text-sm text-slate-600 mt-0.5">
+              นำเข้ารายชื่อครูและพนักงานราชการทั้งโรงเรียนเพื่อคัดกรองผู้มีสิทธิในปีที่เลือก พร้อมส่งออกไฟล์ Excel และพิมพ์รายงานคณะกรรมการ
+            </p>
+          </div>
+          <div class="flex items-center gap-2 shrink-0 bg-white px-3.5 py-2 rounded-2xl border border-ivory-300">
+            <label for="batch-check-year" class="text-xs font-bold text-slate-600">รอบปีคัดกรอง:</label>
+            <select id="batch-check-year" class="form-control rounded-xl border border-slate-200 bg-ivory-50 px-3 py-1.5 text-sm font-extrabold text-navy-900"></select>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-stretch">
+          <label id="batch-drop-zone" for="batch-file-input" class="lg:col-span-7 border-2 border-dashed border-ivory-300 hover:border-navy-700 rounded-2xl p-6 flex flex-col items-center justify-center text-center cursor-pointer bg-white hover:bg-navy-50/30 transition">
+            <input type="file" id="batch-file-input" accept=".xlsx,.xls,.csv" class="hidden">
+            <span class="w-12 h-12 rounded-2xl bg-navy-800 text-gold-300 inline-flex items-center justify-center text-xl mb-2.5 shadow-sm">
+              <i class="fa-solid fa-cloud-arrow-up"></i>
+            </span>
+            <div class="text-sm font-bold text-navy-900">คลิกเลือกไฟล์ หรือลากไฟล์ Excel / CSV มาวางที่นี่</div>
+            <div class="text-xs text-slate-500 mt-1">รองรับ .xlsx, .xls, .csv • วันที่ใช้ได้ทั้งแบบไทย (15/05/2564) และ ค.ศ. (2021-05-15)</div>
+            <div id="batch-file-status" class="mt-3 px-3 py-1 rounded-full bg-ivory-100 border border-ivory-300 text-[11px] font-bold text-navy-800">
+              ยังไม่ได้อัปโหลดไฟล์
+            </div>
+          </label>
+
+          <div class="lg:col-span-5 flex flex-col justify-between gap-2.5 bg-white rounded-2xl border border-ivory-200 p-4">
+            <div class="text-xs font-bold text-navy-900">เริ่มต้นใช้งานด่วนสำหรับงานบุคคล</div>
+            <button type="button" id="btn-download-template" class="w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-xs sm:text-sm font-bold shadow-sm transition cursor-pointer">
+              <i class="fa-solid fa-file-arrow-down"></i>
+              <span>ดาวน์โหลดไฟล์แม่แบบ Excel (.xlsx)</span>
+            </button>
+            <button type="button" id="btn-load-demo-school" class="w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-navy-800 hover:bg-navy-900 text-white text-xs sm:text-sm font-bold shadow-sm transition cursor-pointer">
+              <i class="fa-solid fa-wand-magic-sparkles text-gold-300"></i>
+              <span>ทดลองโหลดรายชื่อจำลองทั้งโรงเรียน (8 คน)</span>
+            </button>
+            <button type="button" id="btn-clear-batch" class="w-full inline-flex items-center justify-center gap-2 px-4 py-2 rounded-xl bg-ivory-100 hover:bg-ivory-200 text-slate-700 text-xs font-semibold transition cursor-pointer">
+              <i class="fa-solid fa-trash-can text-slate-500"></i>
+              <span>ล้างรายการทั้งหมด</span>
+            </button>
+          </div>
+        </div>
+
+        <div id="batch-error-box" class="hidden mt-4 rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-xs sm:text-sm text-rose-800 flex items-start gap-2">
+          <i class="fa-solid fa-circle-exclamation text-rose-600 mt-0.5"></i>
+          <span id="batch-error-text" class="font-medium"></span>
+        </div>
+      </section>
+
+      <!-- Empty State -->
+      <div id="batch-empty-state" class="bg-white rounded-3xl border border-ivory-200 card-elevated p-10 text-center no-print">
+        <div class="w-14 h-14 rounded-2xl bg-ivory-100 text-navy-700 inline-flex items-center justify-center text-2xl mb-3 border border-ivory-300">
+          <i class="fa-solid fa-table-list"></i>
+        </div>
+        <h3 class="text-base font-bold text-navy-900">ยังไม่มีรายชื่อในตารางคัดกรอง</h3>
+        <p class="text-xs sm:text-sm text-slate-500 mt-1 max-w-lg mx-auto">
+          ดาวน์โหลดไฟล์แม่แบบ Excel กรอกรายชื่อบุคลากรแล้วอัปโหลด หรือกด <strong>"ทดลองโหลดรายชื่อจำลองทั้งโรงเรียน"</strong> เพื่อทดสอบการคัดกรองและการส่งออกรายงาน
+        </p>
+      </div>
+
+      <!-- Batch Results Section -->
+      <div id="batch-results-section" class="hidden space-y-4">
+        <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 break-inside-avoid">
+          <div class="bg-white rounded-2xl border border-ivory-200 card-elevated p-4">
+            <div class="text-xs text-slate-500 font-medium">บุคลากรที่ตรวจสอบทั้งหมด</div>
+            <div id="kpi-total" class="text-2xl sm:text-3xl font-extrabold text-navy-900 mt-1">0</div>
+            <div class="text-[11px] text-slate-400 mt-0.5">รวม บัญชี ๑๖ และ บัญชี ๒๖</div>
+          </div>
+          <div class="bg-emerald-50/90 rounded-2xl border border-emerald-200 card-elevated p-4">
+            <div class="text-xs text-emerald-800 font-bold">มีสิทธิเสนอขอปีนี้</div>
+            <div id="kpi-eligible" class="text-2xl sm:text-3xl font-extrabold text-emerald-700 mt-1">0</div>
+            <div id="kpi-eligible-detail" class="text-[11px] text-emerald-700/90 font-medium mt-0.5">สายสะพาย 0 • ต่ำกว่าสายสะพาย 0</div>
+          </div>
+          <div class="bg-amber-50/90 rounded-2xl border border-amber-200 card-elevated p-4">
+            <div class="text-xs text-amber-800 font-bold">ยังไม่ครบเกณฑ์ / รอข้อมูล</div>
+            <div id="kpi-not-yet" class="text-2xl sm:text-3xl font-extrabold text-amber-700 mt-1">0</div>
+            <div class="text-[11px] text-amber-700/90 mt-0.5">แสดงปีที่คาดว่าครบเกณฑ์ในตาราง</div>
+          </div>
+          <div class="bg-navy-50 rounded-2xl border border-navy-200 card-elevated p-4">
+            <div class="text-xs text-navy-800 font-bold">ได้รับสูงสุดแล้ว / ต้องห้าม</div>
+            <div id="kpi-other" class="text-2xl sm:text-3xl font-extrabold text-navy-800 mt-1">0</div>
+            <div class="text-[11px] text-slate-500 mt-0.5">ถึงเพดานตำแหน่งหรือติดข้อ 12</div>
+          </div>
+        </div>
+
+        <section class="bg-white rounded-3xl border border-ivory-200 card-elevated overflow-hidden">
+          <div class="p-4 border-b border-ivory-200 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3 no-print bg-ivory-50/70">
+            <div class="flex flex-wrap items-center gap-2">
+              <select id="batch-filter-status" class="form-control rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs font-semibold text-slate-700">
+                <option value="all">สถานะ: ทั้งหมด</option>
+                <option value="eligible">เฉพาะผู้มีสิทธิเสนอขอปีนี้</option>
+                <option value="sash">เฉพาะผู้มีสิทธิชั้นสายสะพาย</option>
+                <option value="not_yet">เฉพาะยังไม่ครบเกณฑ์/รอข้อมูล</option>
+                <option value="max_or_disq">เฉพาะได้รับสูงสุดแล้ว/ต้องห้าม</option>
+              </select>
+              <select id="batch-filter-account" class="form-control rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs font-semibold text-slate-700">
+                <option value="all">ประเภท: ทุกบัญชี</option>
+                <option value="account16">บัญชี ๑๖ (ข้าราชการครูฯ)</option>
+                <option value="account26">บัญชี ๒๖ (พนักงานราชการ)</option>
+              </select>
+              <div class="relative">
+                <i class="fa-solid fa-magnifying-glass text-slate-400 text-xs absolute left-3 top-1/2 -translate-y-1/2"></i>
+                <input type="text" id="batch-search-input" placeholder="ค้นหาชื่อ / ชั้นตรา..." class="form-control rounded-xl border border-slate-300 bg-white pl-8 pr-3 py-2 text-xs text-slate-800 w-44 sm:w-52">
+              </div>
+            </div>
+
+            <div class="flex flex-wrap items-center gap-2">
+              <button type="button" id="btn-export-batch-excel" disabled class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-emerald-700 hover:bg-emerald-800 disabled:opacity-50 text-white text-xs font-bold shadow-sm transition cursor-pointer">
+                <i class="fa-solid fa-file-excel"></i>
+                <span>ส่งออก Excel (.xlsx)</span>
+              </button>
+              <button type="button" id="btn-print-batch" disabled class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-navy-800 hover:bg-navy-900 disabled:opacity-50 text-white text-xs font-bold shadow-sm transition cursor-pointer">
+                <i class="fa-solid fa-print text-gold-400"></i>
+                <span>พิมพ์รายงาน (PDF / A4)</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse">
+              <thead class="bg-ivory-100 text-navy-900 text-xs">
+                <tr>
+                  <th class="py-3 px-3 text-center w-12">ที่</th>
+                  <th class="py-3 px-3">ชื่อ - นามสกุล</th>
+                  <th class="py-3 px-3">ตำแหน่ง / วิทยฐานะ</th>
+                  <th class="py-3 px-3 whitespace-nowrap">อายุงาน (ถึง 28 พ.ค.)</th>
+                  <th class="py-3 px-3 whitespace-nowrap">ชั้นตราเดิม</th>
+                  <th class="py-3 px-3 whitespace-nowrap">ชั้นตราที่เสนอขอ</th>
+                  <th class="py-3 px-3 whitespace-nowrap">สถานะ</th>
+                  <th class="py-3 px-3">เหตุผล / หมายเหตุ</th>
+                </tr>
+              </thead>
+              <tbody id="batch-table-body"></tbody>
+            </table>
+          </div>
+
+          <!-- Print-only Committee Signature Block (ข้อ 15) -->
+          <div class="print-batch-only p-5 border-t border-slate-300 text-xs text-slate-700">
+            <div class="grid grid-cols-3 gap-6 pt-6 text-center">
+              <div>
+                <div class="mb-7">ลงชื่อ ............................................... ผู้จัดทำข้อมูล</div>
+                <div>( ............................................... )</div>
+                <div class="text-slate-500 mt-0.5">เจ้าหน้าที่งานบุคคล</div>
+              </div>
+              <div>
+                <div class="mb-7">ลงชื่อ ............................................... ผู้ตรวจสอบ</div>
+                <div>( ว่าที่ ร.ต.ศรายุทธ พงค์ทองเมือง )</div>
+                <div class="text-slate-500 mt-0.5">รองผู้อำนวยการกลุ่มบริหารงานบุคคล</div>
+              </div>
+              <div>
+                <div class="mb-7">ลงชื่อ ............................................... ผู้รับรอง</div>
+                <div>( ............................................... )</div>
+                <div class="text-slate-500 mt-0.5">ผู้อำนวยการโรงเรียนกาญจนาภิเษกวิทยาลัย กระบี่</div>
+              </div>
+            </div>
+          </div>
+        </section>
+      </div>
+    </div>
+    <!-- ==================== END MODE 2 ==================== -->
+
+    <!-- ==================== MODE 3: คลังแพรแถบ 16 ชั้นตรา & ระเบียบฯ พ.ศ. 2564 ==================== -->
+    <div id="section-mode-reference" class="hidden space-y-5 no-print">
+
+      <!-- Gallery Hero Banner -->
+      <section class="ivory-certificate rounded-3xl p-5 sm:p-6 space-y-4">
+        <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-3">
+          <div>
+            <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-navy-800 text-gold-300 text-[11px] font-bold mb-1">
+              <i class="fa-solid fa-book-bookmark"></i>
+              <span>ราชกิจจานุเบกษา เล่ม ๑๓๘ ตอนพิเศษ ๒๔๕ ง (๖ ตุลาคม ๒๕๖๔)</span>
+            </span>
+            <h2 class="text-lg sm:text-xl font-extrabold text-navy-900">คลังแพรแถบมาตรฐาน 16 ชั้นตรา และตารางเกณฑ์ บัญชี ๑๖ / บัญชี ๒๖</h2>
+            <p class="text-xs sm:text-sm text-slate-600 mt-0.5">เปรียบเทียบลำดับชั้นตรา แพรแถบย่อ และเงื่อนไขการเลื่อนชั้นตราตามระเบียบสำนักนายกรัฐมนตรีฯ พ.ศ. 2564</p>
+          </div>
+        </div>
+
+        <!-- Full Studio Photographic 7-Card Showcase -->
+        <div class="rounded-2xl bg-white p-3 sm:p-4 border border-ivory-300 shadow-sm">
+          <img src="images/ribbons-showcase.png" alt="ภาพถ่ายแพรแถบมาตรฐานเครื่องราชอิสริยาภรณ์ จ.ม. ถึง ป.ม." class="w-full h-auto rounded-xl object-contain">
+        </div>
+
+        <!-- Reference Sub-Navigation -->
+        <div class="flex items-center gap-2 overflow-x-auto no-scrollbar pt-1">
+          <button type="button" data-ref-tab="ribbons" class="ref-tab-btn ref-tab-active px-4 py-2 rounded-xl text-xs sm:text-sm font-bold whitespace-nowrap transition cursor-pointer">
+            <i class="fa-solid fa-ribbon mr-1.5"></i>แพรแถบมาตรฐาน (16 ชั้นตรา)
+          </button>
+          <button type="button" data-ref-tab="acc16" class="ref-tab-btn bg-white hover:bg-ivory-100 text-slate-700 border border-ivory-300 px-4 py-2 rounded-xl text-xs sm:text-sm font-bold whitespace-nowrap transition cursor-pointer">
+            <i class="fa-solid fa-chalkboard-user mr-1.5"></i>ตาราง บัญชี ๑๖ (ข้าราชการครูฯ)
+          </button>
+          <button type="button" data-ref-tab="acc26" class="ref-tab-btn bg-white hover:bg-ivory-100 text-slate-700 border border-ivory-300 px-4 py-2 rounded-xl text-xs sm:text-sm font-bold whitespace-nowrap transition cursor-pointer">
+            <i class="fa-solid fa-id-badge mr-1.5"></i>ตาราง บัญชี ๒๖ (พนักงานราชการ)
+          </button>
+          <button type="button" data-ref-tab="rules" class="ref-tab-btn bg-white hover:bg-ivory-100 text-slate-700 border border-ivory-300 px-4 py-2 rounded-xl text-xs sm:text-sm font-bold whitespace-nowrap transition cursor-pointer">
+            <i class="fa-solid fa-scale-balanced mr-1.5"></i>สรุประเบียบฯ พ.ศ. 2564
+          </button>
+        </div>
+
+        <!-- Reference Body -->
+        <div id="reference-body-content" class="pt-1"></div>
+      </section>
+    </div>
+    <!-- ==================== END MODE 3 ==================== -->
+
+  </main>
+
+  <!-- Footer -->
+  <footer class="bg-white border-t border-ivory-200 py-5 mt-8 no-print">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="flex flex-col md:flex-row items-center justify-between gap-4">
+        <div class="text-center md:text-left space-y-1">
+          <div class="text-xs font-bold text-navy-900 flex items-center justify-center md:justify-start gap-2">
+            <img src="icons/icon.svg" alt="KBS Icon" class="w-5 h-5 rounded-md">
+            <span>KBS Royal Honors — ระบบตรวจสอบสิทธิการขอพระราชทานเครื่องราชอิสริยาภรณ์</span>
+          </div>
+          <div class="text-[11px] text-slate-500">
+            อ้างอิง ระเบียบสำนักนายกรัฐมนตรีฯ พ.ศ. 2564 (บัญชี ๑๖ และ บัญชี ๒๖) • โรงเรียนกาญจนาภิเษกวิทยาลัย กระบี่
+          </div>
+        </div>
+
+        <div class="flex items-center gap-3 bg-ivory-50 border border-ivory-300 px-4 py-2.5 rounded-2xl">
+          <div class="w-9 h-9 rounded-xl bg-navy-800 text-gold-400 flex items-center justify-center text-sm shrink-0 border border-gold-400/30">
+            <i class="fa-solid fa-user-tie"></i>
+          </div>
+          <div class="text-left leading-tight">
+            <div class="text-[10px] text-gold-700 font-extrabold uppercase tracking-wide flex items-center gap-1">
+              <i class="fa-solid fa-code text-[9px]"></i> พัฒนาโดย
+            </div>
+            <div class="text-xs sm:text-sm font-bold text-navy-900 mt-0.5">ว่าที่ ร.ต.ศรายุทธ พงค์ทองเมือง</div>
+            <div class="text-[10px] sm:text-[11px] text-slate-600 font-medium">รองผู้อำนวยการกลุ่มบริหารงานบุคคล โรงเรียนกาญจนาภิเษกวิทยาลัย กระบี่</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Toast Notification -->
+  <div id="toast-notification" class="hidden fixed bottom-5 left-1/2 -translate-x-1/2 z-50 px-4 py-2.5 rounded-2xl bg-navy-900 text-white text-xs sm:text-sm font-medium shadow-xl border border-gold-400/30 flex items-center gap-2 no-print">
+    <i class="fa-solid fa-circle-check text-emerald-400"></i>
+    <span id="toast-text"></span>
+  </div>
+
+  <!-- Scripts -->
+  <script src="js/decorations.js"></script>
+  <script src="js/rules-engine.js"></script>
+  <script src="js/app.js"></script>
+  <script src="js/batch-hr.js"></script>
+</body>
+</html>
