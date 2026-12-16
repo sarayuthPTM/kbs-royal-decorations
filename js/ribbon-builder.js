@@ -820,12 +820,14 @@
     var tasks = state.rackIds.map(function (id) {
       var item = COMM.getCatalogItemById(id);
       if (item && item.cleanPhotoPath) {
-        return loadImageSafe(item.cleanPhotoPath).then(function (img) {
+        var cUrl = COMM.imgSrc ? COMM.imgSrc(item.cleanPhotoPath) : item.cleanPhotoPath;
+        return loadImageSafe(cUrl).then(function (img) {
           return { id: id, img: img };
         });
       }
       if (item && item.photoPath) {
-        return loadImageSafe(item.photoPath).then(function (img) {
+        var pUrl = COMM.imgSrc ? COMM.imgSrc(item.photoPath) : item.photoPath;
+        return loadImageSafe(pUrl).then(function (img) {
           return { id: id, img: img };
         });
       }

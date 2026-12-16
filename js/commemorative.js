@@ -734,6 +734,11 @@
     );
   }
 
+  var ASSET_CACHE_VER = '?v=20261216c';
+  function imgSrc(path) {
+    return path ? path + ASSET_CACHE_VER : '';
+  }
+
   /**
    * สร้าง HTML แสดงแพรแถบของรายการใดๆ ในคลัง (isFlushRack = true จะต่อชิดขอบ 100% แบบแผงติดจริง)
    */
@@ -744,7 +749,7 @@
     if (isFlushRack) {
       if (item.kind === 'royal') {
         if (item.cleanPhotoPath) {
-          return '<img src="' + item.cleanPhotoPath + '" alt="' + item.name + '" draggable="false" class="rack-royal-emblem-img">';
+          return '<img src="' + imgSrc(item.cleanPhotoPath) + '" alt="' + item.name + '" draggable="false" class="rack-royal-emblem-img">';
         }
         var dec = DATA.getDecorationByOrder(item.order);
         return dec ? renderRoyalFlushVectorSVG(dec) : '';
@@ -752,7 +757,7 @@
       if (item.kind === 'rjp') {
         return renderRjpRibbonSVG(220, 84, true);
       }
-      return '<img src="' + item.photoPath + '" alt="' + item.name + '" draggable="false" class="w-full h-full block object-fill">';
+      return '<img src="' + imgSrc(item.photoPath) + '" alt="' + item.name + '" draggable="false" class="w-full h-full block object-fill">';
     }
 
     var dims = {
@@ -765,7 +770,7 @@
       if (item.cleanPhotoPath) {
         return (
           '<span class="rack-bar-slot inline-flex items-center justify-center relative" style="width:' + dims.w + 'px;height:' + dims.h + 'px;">' +
-          '<img src="' + item.cleanPhotoPath + '" alt="' + item.name + '" draggable="false" class="rack-royal-emblem-img">' +
+          '<img src="' + imgSrc(item.cleanPhotoPath) + '" alt="' + item.name + '" draggable="false" class="rack-royal-emblem-img">' +
           '</span>'
         );
       }
@@ -786,7 +791,7 @@
 
     return (
       '<span class="rack-bar-slot inline-flex items-center justify-center rounded-[2px] overflow-hidden shadow-sm border border-slate-200 bg-white" style="width:' + dims.w + 'px;height:' + dims.h + 'px;">' +
-      '<img src="' + item.photoPath + '" alt="' + item.name + '" draggable="false" class="w-full h-full object-fill">' +
+      '<img src="' + imgSrc(item.photoPath) + '" alt="' + item.name + '" draggable="false" class="w-full h-full object-fill">' +
       '</span>'
     );
   }
@@ -839,6 +844,7 @@
     validateRackOrder: validateRackOrder,
     evaluateWearableRibbons: evaluateWearableRibbons,
     buildCompactPopularRack: buildCompactPopularRack,
+    imgSrc: imgSrc,
     renderRjpRibbonSVG: renderRjpRibbonSVG,
     renderRackItemVisualHTML: renderRackItemVisualHTML,
   };
