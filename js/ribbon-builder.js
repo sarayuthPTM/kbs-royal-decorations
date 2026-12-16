@@ -178,6 +178,53 @@
     renderEligibilityBanner(evalRes);
     renderRackPreview(evalRes);
     renderPalette(evalRes);
+    renderBirthBracketsTable();
+  }
+
+  function renderBirthBracketsTable() {
+    var elTbody = document.getElementById('rb-birth-table-body');
+    if (!elTbody || !COMM.BIRTH_YEAR_BRACKETS) return;
+
+    elTbody.innerHTML = COMM.BIRTH_YEAR_BRACKETS.map(function (br) {
+      var sim = COMM.evaluateWearableRibbons({ birthYearBE: br.sampleYear });
+      var isMatched =
+        state.birthYearBE &&
+        ((br.sampleYear === 2500 && state.birthYearBE <= 2500) ||
+          (br.sampleYear > 2500 && state.birthYearBE <= br.sampleYear && state.birthYearBE >= (br.startMedalYear === 2503 ? 2501 : br.startMedalYear - 5)));
+
+      var rowRec = sim.eligibleCommemorativeCount <= 6
+        ? '2 แถว (3 ช่อง/แถว)'
+        : (sim.eligibleCommemorativeCount <= 9 ? '3 แถว (3 ช่อง/แถว)' : '3 แถว (4 ช่อง/แถว) หรือชุดกระชับ 6/9 ชิ้น');
+
+      return (
+        '<tr class="border-b border-ivory-200 hover:bg-ivory-50/80 transition ' + (isMatched ? 'bg-gold-50/60' : '') + '">' +
+        '<td class="py-2.5 px-3 text-xs font-bold text-navy-900 whitespace-nowrap">' + escapeHTML(br.label) + '</td>' +
+        '<td class="py-2.5 px-3 text-center text-xs font-extrabold text-navy-700">' + sim.eligibleCommemorativeCount + ' เหรียญ</td>' +
+        '<td class="py-2.5 px-3 text-xs text-slate-600">' + escapeHTML(br.note) + '</td>' +
+        '<td class="py-2.5 px-3 text-center text-[11px] text-slate-600">' + escapeHTML(rowRec) + '</td>' +
+        '<td class="py-2.5 px-3 text-center">' +
+        '<button type="button" data-use-birth-year="' + br.sampleYear + '" class="px-3 py-1 rounded-lg bg-navy-800 hover:bg-navy-900 text-gold-300 text-[11px] font-bold transition cursor-pointer">ใช้ช่วงปีนี้</button>' +
+        '</td>' +
+        '</tr>'
+      );
+    }).join('');
+
+    elTbody.querySelectorAll('[data-use-birth-year]').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        var yr = parseInt(btn.getAttribute('data-use-birth-year'), 10);
+        state.birthYearBE = yr;
+        state.birthDateStr = '';
+        state.userCustomized = false;
+        var elBirthYear = document.getElementById('rb-birth-year');
+        if (elBirthYear) elBirthYear.value = yr;
+        var evalRes = getEligibilityResult();
+        state.rackIds = evalRes.recommendedIds.slice();
+        renderAll();
+        notify('จัดชุดแพรแถบตามปีเกิด พ.ศ. ' + yr + ' (' + state.rackIds.length + ' รายการ) เรียบร้อยแล้ว');
+        var elStage = document.getElementById('rb-rack-stage');
+        if (elStage) elStage.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      });
+    });
   }
 
   function renderEligibilityBanner(evalRes) {
@@ -782,6 +829,8 @@
     var elBgTransparent = document.getElementById('rb-bg-transparent');
     var elAutoSort = document.getElementById('rb-auto-sort');
     var elBtnSync = document.getElementById('btn-rb-sync-form');
+    var elBtnPreset6 = document.getElementById('btn-rb-preset-6');
+    var elBtnPreset9 = document.getElementById('btn-rb-preset-9');
     var elBtnAutoFill = document.getElementById('btn-rb-autofill');
     var elBtnClear = document.getElementById('btn-rb-clear');
     var elBtnDownload = document.getElementById('btn-download-rack-png');
@@ -899,14 +948,39 @@
       });
     }
 
+    if (elBtnPreset6) {
+      elBtnPreset6.addEventListener('click', function () {
+        var evalRes = getEligibilityResult();
+        state.colsPerRow = 3;
+        if (elCols3 && elCols4) setActivePair(elCols3, elCols4);
+        state.rackIds = COMM.buildCompactPopularRack(evalRes, 6);
+        state.userCustomized = true;
+        renderAll();
+        notify('จัดชุดกระชับ 2 แถว (6 ชิ้น) ตามธรรมเนียมข้าราชการหญิง/ชุดพอดีกระเป๋าแล้ว');
+      });
+    }
+
+    if (elBtnPreset9) {
+      elBtnPreset9.addEventListener('click', function () {
+        var evalRes = getEligibilityResult();
+        state.colsPerRow = 3;
+        if (elCols3 && elCols4) setActivePair(elCols3, elCols4);
+        state.rackIds = COMM.buildCompactPopularRack(evalRes, 9);
+        state.userCustomized = true;
+        renderAll();
+        notify('จัดชุดมาตรฐาน 3 แถว (9 ชิ้น) ตามธรรมเนียมข้าราชการนิยมแล้ว');
+      });
+    }
+
     if (elBtnAutoFill) {
       elBtnAutoFill.addEventListener('click', function () {
         var evalRes = getEligibilityResult();
         state.rackIds = evalRes.recommendedIds.slice();
+        state.userCustomized = false;
         if (state.rackIds.length === 0) {
           notify('กรุณากรอกปีเกิด (พ.ศ.) หรือเลือกชั้นตราเดิมก่อนจัดชุดอัตโนมัติ');
         } else {
-          notify('จัดชุดแพรแถบย่อที่ท่านมีสิทธิประดับ (' + state.rackIds.length + ' รายการ) เรียบร้อยแล้ว');
+          notify('จัดชุดแพรแถบย่อครบทุกวาระที่เกิดทัน (' + state.rackIds.length + ' รายการ) เรียบร้อยแล้ว');
         }
         renderAll();
       });

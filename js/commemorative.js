@@ -729,13 +729,54 @@
     );
   }
 
+  /**
+   * ช่วงปี พ.ศ. เกิดตามธรรมเนียมที่ข้าราชการและร้านเครื่องหมายนิยมเทียบชุดแพรแถบย่อ
+   */
+  var BIRTH_YEAR_BRACKETS = [
+    { label: 'พ.ศ. 2500 หรือก่อนหน้า', sampleYear: 2500, startMedalYear: 2500, note: 'รวม 25 พุทธศตวรรษ (เกิด ≤ 13 พ.ค. 2500) ถึง 2567' },
+    { label: 'พ.ศ. 2501 – 2503', sampleYear: 2503, startMedalYear: 2503, note: 'เริ่มจากเสด็จฯ สหรัฐ-ยุโรป (2503) ถึง 2567' },
+    { label: 'พ.ศ. 2504 – 2514', sampleYear: 2514, startMedalYear: 2514, note: 'เริ่มจากรัชดาภิเษก 25 ปี (2514) ถึง 2567' },
+    { label: 'พ.ศ. 2515 – 2520', sampleYear: 2520, startMedalYear: 2520, note: 'เริ่มจากสถาปนาสมเด็จพระเทพฯ (2520) ถึง 2567 (หรือ 2515 ถ้าเกิด ≤ 2515)' },
+    { label: 'พ.ศ. 2521 – 2525', sampleYear: 2525, startMedalYear: 2525, note: 'เริ่มจากสมโภชกรุงรัตนโกสินทร์ 200 ปี (2525) ถึง 2567' },
+    { label: 'พ.ศ. 2526 – 2527', sampleYear: 2527, startMedalYear: 2527, note: 'เริ่มจากสมเด็จย่า 84 พรรษา (2527) ถึง 2567' },
+    { label: 'พ.ศ. 2528 – 2530', sampleYear: 2530, startMedalYear: 2530, note: 'เริ่มจากในหลวง ร.๙ 5 รอบ 60 พรรษา (2530) ถึง 2567' },
+    { label: 'พ.ศ. 2531', sampleYear: 2531, startMedalYear: 2531, note: 'เริ่มจากรัชมังคลาภิเษก (2531) ถึง 2567' },
+    { label: 'พ.ศ. 2532 – 2535', sampleYear: 2535, startMedalYear: 2535, note: 'เริ่มจากสมเด็จพระนางเจ้าฯ 5 รอบ (2535) ถึง 2567' },
+    { label: 'พ.ศ. 2536 – 2539', sampleYear: 2539, startMedalYear: 2539, note: 'เริ่มจากกาญจนาภิเษก 50 ปี (2539) ถึง 2567' },
+    { label: 'พ.ศ. 2540 – 2542', sampleYear: 2542, startMedalYear: 2542, note: 'เริ่มจากในหลวง ร.๙ 6 รอบ 72 พรรษา (2542) ถึง 2567' },
+    { label: 'พ.ศ. 2543 – 2547', sampleYear: 2547, startMedalYear: 2547, note: 'เริ่มจากสมเด็จพระนางเจ้าฯ 6 รอบ (2547) ถึง 2567' },
+  ];
+
+  /**
+   * จัดชุดแพรแถบแบบกระชับสมส่วน (เช่น 6 ชิ้น = 2 แถว หรือ 9 ชิ้น = 3 แถว)
+   * โดยคงเครื่องราชฯ + ร.จ.พ. ไว้ครบ แล้วคัดเหรียญที่ระลึกที่เกิดทันจากวาระสำคัญ/ล่าสุดให้พอดีจำนวน
+   */
+  function buildCompactPopularRack(evalRes, targetCount) {
+    var ids = [];
+    if (evalRes.currentDec) ids.push('royal_' + evalRes.currentDec.order);
+    if (evalRes.rjpStatus === 'granted') ids.push('rjp');
+
+    var eligibleComms = evalRes.commemorativeResults
+      .filter(function (c) { return c.eligible; })
+      .map(function (c) { return c.medal.id; });
+
+    var remainingSlots = Math.max(0, targetCount - ids.length);
+    if (eligibleComms.length > remainingSlots) {
+      // เอาเหรียญวาระสำคัญล่าสุดตามจำนวนช่องที่เหลือ แล้วเรียงตามลำดับเกียรติ (เก่าไปใหม่)
+      eligibleComms = eligibleComms.slice(eligibleComms.length - remainingSlots);
+    }
+    return sortRackItemsByPrecedence(ids.concat(eligibleComms));
+  }
+
   global.RD_COMMEMORATIVE = {
     RJP_MEDAL: RJP_MEDAL,
     COMMEMORATIVE_MEDALS: COMMEMORATIVE_MEDALS,
+    BIRTH_YEAR_BRACKETS: BIRTH_YEAR_BRACKETS,
     getCatalogItemById: getCatalogItemById,
     sortRackItemsByPrecedence: sortRackItemsByPrecedence,
     validateRackOrder: validateRackOrder,
     evaluateWearableRibbons: evaluateWearableRibbons,
+    buildCompactPopularRack: buildCompactPopularRack,
     renderRjpRibbonSVG: renderRjpRibbonSVG,
     renderRackItemVisualHTML: renderRackItemVisualHTML,
   };

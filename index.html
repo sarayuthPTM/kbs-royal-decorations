@@ -884,13 +884,21 @@
             </p>
           </div>
           <div class="flex flex-wrap items-center gap-2 shrink-0">
-            <button type="button" id="btn-rb-sync-form" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-white hover:bg-ivory-100 text-navy-800 border border-ivory-300 text-xs font-bold transition cursor-pointer">
+            <button type="button" id="btn-rb-sync-form" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-white hover:bg-ivory-100 text-navy-800 border border-ivory-300 text-xs font-bold transition cursor-pointer">
               <i class="fa-solid fa-arrows-rotate text-navy-600"></i>
               <span>ดึงข้อมูลจากหน้าตรวจสอบสิทธิ</span>
             </button>
+            <button type="button" id="btn-rb-preset-6" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-ivory-100 hover:bg-ivory-200 text-navy-900 border border-ivory-300 text-xs font-bold transition cursor-pointer" title="ชุด 2 แถว (6 ชิ้น) นิยมสำหรับชุดปกติขาวสุภาพสตรี">
+              <i class="fa-solid fa-grip-lines text-gold-600"></i>
+              <span>ชุดกระชับ 2 แถว (6 ชิ้น)</span>
+            </button>
+            <button type="button" id="btn-rb-preset-9" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-ivory-100 hover:bg-ivory-200 text-navy-900 border border-ivory-300 text-xs font-bold transition cursor-pointer" title="ชุด 3 แถว (9 ชิ้น) มาตรฐานข้าราชการนิยม">
+              <i class="fa-solid fa-bars text-gold-600"></i>
+              <span>ชุดมาตรฐาน 3 แถว (9 ชิ้น)</span>
+            </button>
             <button type="button" id="btn-rb-autofill" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-navy-800 hover:bg-navy-900 text-white text-xs font-bold shadow-sm transition cursor-pointer">
               <i class="fa-solid fa-sparkles text-gold-300"></i>
-              <span>จัดชุดตามสิทธิของฉันอัตโนมัติ</span>
+              <span>ครบทุกวาระตามปีเกิด</span>
             </button>
           </div>
         </div>
@@ -1031,6 +1039,38 @@
           </button>
         </section>
       </div>
+
+      <!-- Popular Birth-Year Lookup Table (ตามธรรมเนียมที่ข้าราชการนิยม อิงตามปีเกิด) -->
+      <section class="ivory-certificate rounded-3xl p-5 sm:p-6 space-y-3.5">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h3 class="text-sm sm:text-base font-extrabold text-navy-900 flex items-center gap-2">
+              <i class="fa-solid fa-table text-gold-600"></i>
+              <span>ตารางเทียบแพรแถบย่อตามธรรมเนียมที่ข้าราชการนิยม (อิงตามปี พ.ศ. เกิด)</span>
+            </h3>
+            <p class="text-xs text-slate-600 mt-0.5">
+              คลิกเลือกช่วงปี พ.ศ. เกิดของท่านเพื่อให้ระบบจัดชุดแพรแถบเหรียญที่ระลึกที่เกิดทันโดยอัตโนมัติ (นิยม 3 แถวสำหรับชาย / 2 แถวสำหรับหญิง)
+            </p>
+          </div>
+          <span class="px-2.5 py-1 rounded-full bg-ivory-100 border border-ivory-300 text-[11px] font-bold text-navy-800">
+            อ้างอิง 24 วาระ (พ.ศ. 2493 – 2567)
+          </span>
+        </div>
+        <div class="overflow-x-auto rounded-2xl border border-ivory-200 bg-white">
+          <table class="w-full text-left border-collapse">
+            <thead class="bg-ivory-100 text-navy-900 text-xs">
+              <tr>
+                <th class="py-2.5 px-3">ช่วงปี พ.ศ. เกิด</th>
+                <th class="py-2.5 px-3 text-center whitespace-nowrap">จำนวนเหรียญที่ระลึก</th>
+                <th class="py-2.5 px-3">เหรียญเริ่มต้นตามช่วงอายุ – ปี 2567</th>
+                <th class="py-2.5 px-3 text-center whitespace-nowrap">คำแนะนำจำนวนแถว</th>
+                <th class="py-2.5 px-3 text-center w-28">เลือกใช้งาน</th>
+              </tr>
+            </thead>
+            <tbody id="rb-birth-table-body"></tbody>
+          </table>
+        </div>
+      </section>
     </div>
     <!-- ==================== END MODE 4 ==================== -->
 
