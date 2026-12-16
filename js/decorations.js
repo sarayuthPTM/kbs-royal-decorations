@@ -186,6 +186,7 @@
       family: 'elephant',
       isSash: true,
       ribbonType: 'elephant_1',
+      photoPath: 'images/ribbons/pch.png',
       shortDesc: 'เครื่องราชอิสริยาภรณ์ชั้นสายสะพายชั้นที่ 1 แห่งช้างเผือก',
     },
     {
@@ -197,6 +198,7 @@
       family: 'crown',
       isSash: true,
       ribbonType: 'crown_max',
+      photoPath: 'images/ribbons/mvm.png',
       shortDesc: 'เครื่องราชอิสริยาภรณ์ชั้นสูงสุดแห่งตระกูลมงกุฎไทย',
     },
     {
@@ -208,6 +210,7 @@
       family: 'elephant',
       isSash: true,
       ribbonType: 'elephant_max',
+      photoPath: 'images/ribbons/mpch.png',
       shortDesc: 'เครื่องราชอิสริยาภรณ์ชั้นสูงสุดแห่งตระกูลช้างเผือก',
     },
   ];

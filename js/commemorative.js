@@ -734,7 +734,7 @@
     );
   }
 
-  var ASSET_CACHE_VER = '?v=20261216c';
+  var ASSET_CACHE_VER = '?v=20261216d';
   function imgSrc(path) {
     return path ? path + ASSET_CACHE_VER : '';
   }
