@@ -63,13 +63,16 @@
     btnResetForm: document.getElementById('btn-reset-form'),
     btnOpenGalleryShortcut: document.getElementById('btn-open-gallery-shortcut'),
 
-    // Top 3-Mode Navigation
+    // Top 4-Mode Navigation
     btnModeIndividual: document.getElementById('btn-mode-individual'),
+    btnModeRibbons: document.getElementById('btn-mode-ribbons'),
     btnModeBatch: document.getElementById('btn-mode-batch'),
     btnModeReference: document.getElementById('btn-mode-reference'),
     sectionModeIndividual: document.getElementById('section-mode-individual'),
+    sectionModeRibbons: document.getElementById('section-mode-ribbons'),
     sectionModeBatch: document.getElementById('section-mode-batch'),
     sectionModeReference: document.getElementById('section-mode-reference'),
+    btnOpenRibbonBuilderShortcut: document.getElementById('btn-open-ribbon-builder-shortcut'),
 
     // Result Dashboard
     resultColumn: document.getElementById('result-column'),
@@ -835,10 +838,12 @@
   function switchAppMode(mode) {
     var map = [
       { id: 'individual', btn: els.btnModeIndividual, sec: els.sectionModeIndividual },
+      { id: 'ribbons', btn: els.btnModeRibbons, sec: els.sectionModeRibbons },
       { id: 'batch', btn: els.btnModeBatch, sec: els.sectionModeBatch },
       { id: 'reference', btn: els.btnModeReference, sec: els.sectionModeReference },
     ];
     map.forEach(function (item) {
+      if (!item.btn || !item.sec) return;
       var active = item.id === mode;
       item.sec.classList.toggle('hidden', !active);
       if (active) {
@@ -851,6 +856,9 @@
     });
     if (mode === 'reference') {
       renderRefTab(activeRefTab);
+    }
+    if (mode === 'ribbons' && window.RD_RIBBON_BUILDER) {
+      window.RD_RIBBON_BUILDER.syncFromMainForm('auto');
     }
     document.body.classList.toggle('printing-batch', mode === 'batch');
     window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -1203,16 +1211,26 @@
       switchAppMode('reference');
     });
 
-    // Top 3-mode navigation
+    // Top 4-mode navigation
     els.btnModeIndividual.addEventListener('click', function () {
       switchAppMode('individual');
     });
+    if (els.btnModeRibbons) {
+      els.btnModeRibbons.addEventListener('click', function () {
+        switchAppMode('ribbons');
+      });
+    }
     els.btnModeBatch.addEventListener('click', function () {
       switchAppMode('batch');
     });
     els.btnModeReference.addEventListener('click', function () {
       switchAppMode('reference');
     });
+    if (els.btnOpenRibbonBuilderShortcut) {
+      els.btnOpenRibbonBuilderShortcut.addEventListener('click', function () {
+        switchAppMode('ribbons');
+      });
+    }
 
     // Result sub-tabs
     els.resultSubtabButtons.forEach(function (btn) {

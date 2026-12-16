@@ -237,6 +237,7 @@ body {
     display: block !important;
   }
   body:not(.printing-batch) #section-mode-batch,
+  body:not(.printing-batch) #section-mode-ribbons,
   body:not(.printing-batch) #section-mode-reference {
     display: none !important;
   }
@@ -244,6 +245,7 @@ body {
   /* โหมดพิมพ์รายงานคัดกรองทั้งโรงเรียน */
   body.printing-batch .print-only,
   body.printing-batch #section-mode-individual,
+  body.printing-batch #section-mode-ribbons,
   body.printing-batch #section-mode-reference {
     display: none !important;
   }

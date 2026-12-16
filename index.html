@@ -112,15 +112,19 @@
           <span class="sm:hidden inline-flex items-center px-2 py-0.5 rounded-md bg-ivory-100 border border-ivory-300 text-navy-800 text-[10px] font-bold shrink-0">พ.ศ. 2564</span>
         </div>
 
-        <!-- 3-Mode Primary Navigation -->
+        <!-- 4-Mode Primary Navigation -->
         <nav class="flex items-center gap-1.5 bg-ivory-100/90 p-1 rounded-2xl border border-ivory-200 overflow-x-auto no-scrollbar" aria-label="เมนูหลัก">
           <button type="button" id="btn-mode-individual" class="nav-pill-active inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold whitespace-nowrap transition cursor-pointer">
             <i class="fa-solid fa-user-shield text-gold-400"></i>
             <span>ตรวจสอบรายบุคคล</span>
           </button>
+          <button type="button" id="btn-mode-ribbons" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold text-slate-700 hover:bg-white/80 whitespace-nowrap transition cursor-pointer">
+            <i class="fa-solid fa-layer-group text-navy-700"></i>
+            <span>ออกแบบแพรแถบย่อ</span>
+          </button>
           <button type="button" id="btn-mode-batch" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold text-slate-700 hover:bg-white/80 whitespace-nowrap transition cursor-pointer">
             <i class="fa-solid fa-file-excel text-emerald-600"></i>
-            <span>คัดกรองทั้งโรงเรียน (Excel/CSV)</span>
+            <span>คัดกรองทั้งโรงเรียน</span>
           </button>
           <button type="button" id="btn-mode-reference" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold text-slate-700 hover:bg-white/80 whitespace-nowrap transition cursor-pointer">
             <i class="fa-solid fa-medal text-gold-600"></i>
@@ -652,7 +656,11 @@
                 <span class="text-[11px] text-slate-400">
                   * ผลวิเคราะห์เบื้องต้น กรุณายืนยันกับทะเบียนประวัติ ก.พ.7 / ก.ค.ศ.16
                 </span>
-                <div class="flex items-center gap-2">
+                <div class="flex flex-wrap items-center gap-2">
+                  <button type="button" id="btn-open-ribbon-builder-shortcut" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-gold-100 hover:bg-gold-200 text-navy-900 border border-gold-300 text-xs font-bold transition cursor-pointer">
+                    <i class="fa-solid fa-layer-group text-gold-700"></i>
+                    <span>ออกแบบแพรแถบย่อที่ประดับได้</span>
+                  </button>
                   <button type="button" id="btn-copy-summary" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-white hover:bg-ivory-100 text-slate-700 border border-ivory-300 text-xs font-semibold transition cursor-pointer">
                     <i class="fa-regular fa-copy"></i>
                     <span>คัดลอกสรุปผล</span>
@@ -857,6 +865,175 @@
     </div>
     <!-- ==================== END MODE 2 ==================== -->
 
+    <!-- ==================== MODE 4: ออกแบบแพรแถบย่อของตนเอง (Ribbon Rack Builder) ==================== -->
+    <div id="section-mode-ribbons" class="hidden space-y-5 no-print">
+
+      <!-- Eligibility Advisor Header Card -->
+      <section class="ivory-certificate rounded-3xl p-5 sm:p-6 space-y-4">
+        <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4 pb-4 border-b border-ivory-200">
+          <div>
+            <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-navy-800 text-gold-300 text-[11px] font-bold mb-1">
+              <i class="fa-solid fa-wand-magic-sparkles"></i>
+              <span>เช็กสิทธิแพรแถบที่ประดับได้ + ลากวางสร้างแบบส่งร้าน</span>
+            </span>
+            <h2 class="text-lg sm:text-xl font-extrabold text-navy-900">
+              ออกแบบแพรแถบย่อส่วนตัว &amp; ตรวจสิทธิเหรียญที่ระลึก (พ.ศ. ๒๔๙๓ – ๒๕๖๗)
+            </h2>
+            <p class="text-xs sm:text-sm text-slate-600 mt-0.5">
+              ระบบคัดกรองแพรแถบที่ท่านมีสิทธิประดับได้จากชั้นตราที่ได้รับจริง ปีเกิด และเหรียญจักรพรรดิมาลา พร้อมจัดเรียงตามลำดับเกียรติ สลค. และดาวน์โหลดภาพส่งร้านทำได้ทันที
+            </p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2 shrink-0">
+            <button type="button" id="btn-rb-sync-form" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-white hover:bg-ivory-100 text-navy-800 border border-ivory-300 text-xs font-bold transition cursor-pointer">
+              <i class="fa-solid fa-arrows-rotate text-navy-600"></i>
+              <span>ดึงข้อมูลจากหน้าตรวจสอบสิทธิ</span>
+            </button>
+            <button type="button" id="btn-rb-autofill" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-navy-800 hover:bg-navy-900 text-white text-xs font-bold shadow-sm transition cursor-pointer">
+              <i class="fa-solid fa-sparkles text-gold-300"></i>
+              <span>จัดชุดตามสิทธิของฉันอัตโนมัติ</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Quick Profile Filters + 3-Card Summary -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-stretch">
+          <div class="lg:col-span-4 rounded-2xl bg-ivory-50 border border-ivory-300 p-4 space-y-3">
+            <div class="text-xs font-extrabold text-navy-900 flex items-center gap-1.5">
+              <i class="fa-solid fa-sliders text-gold-600"></i>
+              <span>ข้อมูลคัดกรองสิทธิประดับแพรแถบ</span>
+            </div>
+            <div>
+              <label for="rb-birth-year" class="block text-[11px] font-semibold text-slate-700 mb-1">
+                ปี พ.ศ. เกิด (เพื่อคัดกรองเหรียญที่ระลึก 24 วาระ)
+              </label>
+              <input type="number" id="rb-birth-year" min="2460" max="2567" placeholder="เช่น 2530" class="form-control w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm font-bold text-navy-900">
+              <div class="text-[10px] text-slate-500 mt-1">เกิดปี พ.ศ. ใด มีสิทธิประดับเหรียญเฉลิมพระเกียรติตั้งแต่ปีนั้นเป็นต้นมา</div>
+            </div>
+            <label class="flex items-start gap-2.5 p-2.5 rounded-xl bg-white border border-ivory-200 cursor-pointer hover:border-gold-400 transition">
+              <input type="checkbox" id="rb-has-rjp" class="mt-0.5 rounded border-slate-300 text-navy-800 focus:ring-navy-700">
+              <span class="text-xs text-slate-700 leading-snug">
+                <strong>ได้รับพระราชทานเหรียญจักรพรรดิมาลา (ร.จ.พ.) แล้ว</strong>
+                <span class="block text-[10px] text-slate-500 mt-0.5">รับราชการเรียบร้อยครบ 25 ปีและประกาศราชกิจจาฯ แล้ว</span>
+              </span>
+            </label>
+          </div>
+
+          <div class="lg:col-span-8 grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <div class="rounded-2xl bg-white border border-ivory-200 p-4 flex flex-col justify-between">
+              <div class="text-[11px] font-bold text-slate-400 uppercase">1. เครื่องราชฯ สูงสุดที่ได้รับ</div>
+              <div id="rb-adv-royal" class="my-2"></div>
+              <div class="text-[10px] text-slate-500">ประดับชั้นสูงสุดที่ได้รับ (แทนชั้นต่ำในตระกูลเดียวกัน)</div>
+            </div>
+            <div class="rounded-2xl bg-white border border-ivory-200 p-4 flex flex-col justify-between">
+              <div class="text-[11px] font-bold text-slate-400 uppercase">2. เหรียญบำเหน็จความชอบ</div>
+              <div id="rb-adv-rjp" class="my-2"></div>
+              <div class="text-[10px] text-slate-500">ประดับถัดจากตระกูลช้างเผือกและมงกุฎไทย</div>
+            </div>
+            <div class="rounded-2xl bg-white border border-ivory-200 p-4 flex flex-col justify-between">
+              <div class="text-[11px] font-bold text-slate-400 uppercase">3. เหรียญที่ระลึก (24 วาระ)</div>
+              <div id="rb-adv-comm" class="my-2"></div>
+              <div class="text-[10px] text-slate-500">ยกเว้น พ.ศ. 2493 (พระราชทานเฉพาะ) และ 2500 (13 พ.ค. 2500)</div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Interactive Workbench: Rack Preview (Top/Right) + Draggable Palette (Bottom/Left) -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+
+        <!-- Palette Column (5 cols) -->
+        <section class="lg:col-span-5 bg-white rounded-3xl border border-ivory-200 card-elevated p-4 sm:p-5 space-y-3.5">
+          <div class="flex items-center justify-between gap-2">
+            <h3 class="text-sm sm:text-base font-extrabold text-navy-900 flex items-center gap-2">
+              <i class="fa-solid fa-grip text-gold-600"></i>
+              <span>คลังแพรแถบ (ลากไปวาง หรือคลิกเพิ่ม)</span>
+            </h3>
+          </div>
+
+          <!-- Palette Filter Tabs -->
+          <div class="flex items-center gap-1 bg-ivory-100 p-1 rounded-2xl border border-ivory-200 overflow-x-auto no-scrollbar">
+            <button type="button" data-rb-tab="eligible" class="rb-palette-tab subtab-active flex-1 px-2.5 py-2 rounded-xl text-[11px] font-bold whitespace-nowrap transition cursor-pointer">
+              ตามสิทธิของฉัน
+            </button>
+            <button type="button" data-rb-tab="royal" class="rb-palette-tab flex-1 px-2.5 py-2 rounded-xl text-[11px] font-bold text-slate-600 hover:bg-white/70 whitespace-nowrap transition cursor-pointer">
+              เครื่องราชฯ (16)
+            </button>
+            <button type="button" data-rb-tab="commemorative" class="rb-palette-tab flex-1 px-2.5 py-2 rounded-xl text-[11px] font-bold text-slate-600 hover:bg-white/70 whitespace-nowrap transition cursor-pointer">
+              ร.จ.พ. &amp; ที่ระลึก (24)
+            </button>
+          </div>
+
+          <div id="rb-palette-grid" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-2 gap-2.5 max-h-[620px] overflow-y-auto pr-1"></div>
+        </section>
+
+        <!-- Rack Preview & Shop PNG Export Column (7 cols) -->
+        <section class="lg:col-span-7 ivory-certificate rounded-3xl p-4 sm:p-6 space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h3 class="text-base sm:text-lg font-extrabold text-navy-900 flex items-center gap-2">
+                <i class="fa-solid fa-medal text-gold-600"></i>
+                <span>แผงแพรแถบย่อของคุณ (เรียงซ้าย → ขวา)</span>
+              </h3>
+              <p class="text-[11px] text-slate-500">ลากแพรแถบภายในแผงหรือกด ◀ ▶ เพื่อปรับตำแหน่ง • แถวบนสุดจะเรียงอยู่ด้านบน</p>
+            </div>
+            <div class="flex items-center gap-2">
+              <span id="rb-rack-count" class="px-2.5 py-1 rounded-full bg-navy-800 text-gold-300 text-xs font-bold">0 แพรแถบ</span>
+              <button type="button" id="btn-rb-clear" class="px-2.5 py-1 rounded-xl bg-white hover:bg-rose-50 text-slate-600 hover:text-rose-700 border border-ivory-300 text-xs font-semibold transition cursor-pointer">
+                ล้างแผง
+              </button>
+            </div>
+          </div>
+
+          <!-- Layout Controls Toolbar -->
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 bg-ivory-100/90 p-3 rounded-2xl border border-ivory-200">
+            <div>
+              <div class="text-[10px] font-bold text-slate-500 mb-1">จำนวนช่องต่อแถว</div>
+              <div class="flex items-center gap-1 bg-white p-0.5 rounded-xl border border-ivory-300">
+                <button type="button" id="rb-cols-3" class="subtab-active flex-1 py-1.5 rounded-lg text-[11px] font-bold transition cursor-pointer">3 ช่อง/แถว</button>
+                <button type="button" id="rb-cols-4" class="flex-1 py-1.5 rounded-lg text-[11px] font-bold text-slate-600 hover:bg-white/70 transition cursor-pointer">4 ช่อง/แถว</button>
+              </div>
+            </div>
+            <div>
+              <div class="text-[10px] font-bold text-slate-500 mb-1">จัดตำแหน่งแถวบน</div>
+              <div class="flex items-center gap-1 bg-white p-0.5 rounded-xl border border-ivory-300">
+                <button type="button" id="rb-align-center" class="subtab-active flex-1 py-1.5 rounded-lg text-[11px] font-bold transition cursor-pointer">กึ่งกลาง</button>
+                <button type="button" id="rb-align-left" class="flex-1 py-1.5 rounded-lg text-[11px] font-bold text-slate-600 hover:bg-white/70 transition cursor-pointer">ชิดซ้าย</button>
+              </div>
+            </div>
+            <div>
+              <div class="text-[10px] font-bold text-slate-500 mb-1">พื้นหลังภาพส่งร้าน</div>
+              <div class="flex items-center gap-1 bg-white p-0.5 rounded-xl border border-ivory-300">
+                <button type="button" id="rb-bg-white" class="subtab-active flex-1 py-1.5 rounded-lg text-[11px] font-bold transition cursor-pointer">พื้นขาว</button>
+                <button type="button" id="rb-bg-transparent" class="flex-1 py-1.5 rounded-lg text-[11px] font-bold text-slate-600 hover:bg-white/70 transition cursor-pointer">โปร่งใส</button>
+              </div>
+            </div>
+          </div>
+
+          <label class="inline-flex items-center gap-2 text-xs font-semibold text-navy-900 cursor-pointer">
+            <input type="checkbox" id="rb-auto-sort" checked class="rounded border-slate-300 text-navy-800 focus:ring-navy-700">
+            <span>จัดเรียงอัตโนมัติตามลำดับเกียรติ สลค. (เครื่องราชฯ สูงสุด → ร.จ.พ. → เหรียญที่ระลึกเก่าไปใหม่)</span>
+          </label>
+
+          <!-- Order & Eligibility Status Badge -->
+          <div id="rb-order-status"></div>
+
+          <!-- Interactive Dropzone Stage -->
+          <div id="rb-rack-stage"></div>
+
+          <!-- Sequence Summary (Left to Right per row) -->
+          <div id="rb-rack-summary-list" class="text-[11px] text-slate-600 space-y-1 bg-white rounded-xl border border-ivory-200 p-3 empty:hidden"></div>
+
+          <!-- Download HD PNG Action Button -->
+          <button type="button" id="btn-download-rack-png" disabled class="w-full inline-flex items-center justify-center gap-2 px-5 py-3.5 rounded-2xl bg-gradient-to-r from-navy-800 via-navy-700 to-navy-600 hover:from-navy-900 hover:to-navy-700 text-white font-bold text-sm shadow-md hover:shadow-lg active:scale-[0.99] disabled:opacity-50 disabled:cursor-not-allowed transition cursor-pointer border border-gold-400/30">
+            <span id="btn-download-rack-spinner" class="btn-spinner hidden"></span>
+            <i id="btn-download-rack-icon" class="fa-solid fa-download text-gold-300"></i>
+            <span id="btn-download-rack-text">ดาวน์โหลดภาพแพรแถบส่งให้ร้าน (HD PNG)</span>
+          </button>
+        </section>
+      </div>
+    </div>
+    <!-- ==================== END MODE 4 ==================== -->
+
     <!-- ==================== MODE 3: คลังแพรแถบ 16 ชั้นตรา & ระเบียบฯ พ.ศ. 2564 ==================== -->
     <div id="section-mode-reference" class="hidden space-y-5 no-print">
 
@@ -941,7 +1118,9 @@
   <!-- Scripts -->
   <script src="js/decorations.js"></script>
   <script src="js/rules-engine.js"></script>
+  <script src="js/commemorative.js"></script>
   <script src="js/app.js"></script>
   <script src="js/batch-hr.js"></script>
+  <script src="js/ribbon-builder.js"></script>
 </body>
 </html>
