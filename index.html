@@ -888,13 +888,13 @@
               <i class="fa-solid fa-arrows-rotate text-navy-600"></i>
               <span>ดึงข้อมูลจากหน้าตรวจสอบสิทธิ</span>
             </button>
-            <button type="button" id="btn-rb-preset-6" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-ivory-100 hover:bg-ivory-200 text-navy-900 border border-ivory-300 text-xs font-bold transition cursor-pointer" title="ชุด 2 แถว (6 ชิ้น) นิยมสำหรับชุดปกติขาวสุภาพสตรี">
+            <button type="button" id="btn-rb-preset-8" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-ivory-100 hover:bg-ivory-200 text-navy-900 border border-ivory-300 text-xs font-bold transition cursor-pointer" title="ชุดกระชับ 2 แถว แถวละ 4 ช่อง (รวม 8 ชิ้น)">
               <i class="fa-solid fa-grip-lines text-gold-600"></i>
-              <span>ชุดกระชับ 2 แถว (6 ชิ้น)</span>
+              <span>ชุด 2 แถว × 4 (8 ชิ้น)</span>
             </button>
-            <button type="button" id="btn-rb-preset-9" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-ivory-100 hover:bg-ivory-200 text-navy-900 border border-ivory-300 text-xs font-bold transition cursor-pointer" title="ชุด 3 แถว (9 ชิ้น) มาตรฐานข้าราชการนิยม">
+            <button type="button" id="btn-rb-preset-12" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-ivory-100 hover:bg-ivory-200 text-navy-900 border border-ivory-300 text-xs font-bold transition cursor-pointer" title="ชุดมาตรฐาน 3 แถว แถวละ 4 ช่อง (รวม 12 ชิ้น)">
               <i class="fa-solid fa-bars text-gold-600"></i>
-              <span>ชุดมาตรฐาน 3 แถว (9 ชิ้น)</span>
+              <span>ชุด 3 แถว × 4 (12 ชิ้น)</span>
             </button>
             <button type="button" id="btn-rb-autofill" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-navy-800 hover:bg-navy-900 text-white text-xs font-bold shadow-sm transition cursor-pointer">
               <i class="fa-solid fa-sparkles text-gold-300"></i>
@@ -982,7 +982,7 @@
                 <i class="fa-solid fa-medal text-gold-600"></i>
                 <span>แผงแพรแถบย่อของคุณ (เรียงซ้าย → ขวา)</span>
               </h3>
-              <p class="text-[11px] text-slate-500">ลากแพรแถบภายในแผงหรือกด ◀ ▶ เพื่อปรับตำแหน่ง • แถวบนสุดจะเรียงอยู่ด้านบน</p>
+              <p class="text-[11px] text-slate-500">ลากแพรแถบเพื่อสลับตำแหน่ง หรือคลิกเลือกแถบเพื่อเลื่อนซ้าย/ขวา/นำออก • แถวบนสุดอยู่ด้านบน</p>
             </div>
             <div class="flex items-center gap-2">
               <span id="rb-rack-count" class="px-2.5 py-1 rounded-full bg-navy-800 text-gold-300 text-xs font-bold">0 แพรแถบ</span>
@@ -997,8 +997,8 @@
             <div>
               <div class="text-[10px] font-bold text-slate-500 mb-1">จำนวนช่องต่อแถว</div>
               <div class="flex items-center gap-1 bg-white p-0.5 rounded-xl border border-ivory-300">
-                <button type="button" id="rb-cols-3" class="subtab-active flex-1 py-1.5 rounded-lg text-[11px] font-bold transition cursor-pointer">3 ช่อง/แถว</button>
-                <button type="button" id="rb-cols-4" class="flex-1 py-1.5 rounded-lg text-[11px] font-bold text-slate-600 hover:bg-white/70 transition cursor-pointer">4 ช่อง/แถว</button>
+                <button type="button" id="rb-cols-3" class="flex-1 py-1.5 rounded-lg text-[11px] font-bold text-slate-600 hover:bg-white/70 transition cursor-pointer">3 ช่อง/แถว</button>
+                <button type="button" id="rb-cols-4" class="subtab-active flex-1 py-1.5 rounded-lg text-[11px] font-bold transition cursor-pointer">4 ช่อง/แถว</button>
               </div>
             </div>
             <div>
@@ -1028,6 +1028,9 @@
           <!-- Interactive Dropzone Stage -->
           <div id="rb-rack-stage"></div>
 
+          <!-- Compact Action Toolbar for Clicked/Selected Slot -->
+          <div id="rb-selected-bar" class="hidden"></div>
+
           <!-- Sequence Summary (Left to Right per row) -->
           <div id="rb-rack-summary-list" class="text-[11px] text-slate-600 space-y-1 bg-white rounded-xl border border-ivory-200 p-3 empty:hidden"></div>
 
@@ -1049,7 +1052,7 @@
               <span>ตารางเทียบแพรแถบย่อตามธรรมเนียมที่ข้าราชการนิยม (อิงตามปี พ.ศ. เกิด)</span>
             </h3>
             <p class="text-xs text-slate-600 mt-0.5">
-              คลิกเลือกช่วงปี พ.ศ. เกิดของท่านเพื่อให้ระบบจัดชุดแพรแถบเหรียญที่ระลึกที่เกิดทันโดยอัตโนมัติ (นิยม 3 แถวสำหรับชาย / 2 แถวสำหรับหญิง)
+              คลิกเลือกช่วงปี พ.ศ. เกิดของท่านเพื่อให้ระบบจัดชุดแพรแถบเหรียญที่ระลึกที่เกิดทันโดยอัตโนมัติ (จัดเรียงแถวละ 4 ช่องชิดกันแบบติดจริง)
             </p>
           </div>
           <span class="px-2.5 py-1 rounded-full bg-ivory-100 border border-ivory-300 text-[11px] font-bold text-navy-800">

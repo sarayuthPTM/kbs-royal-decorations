@@ -204,6 +204,109 @@ body {
   scrollbar-width: none;
 }
 
+/* Mounted Realistic Ribbon Rack (Flush edge-to-edge 4-column or 3-column physical bar) */
+.ribbon-rack-mounted {
+  display: inline-flex;
+  flex-direction: column;
+  gap: 1px;
+  padding: 2px 0;
+  filter: drop-shadow(0 6px 14px rgba(15, 23, 42, 0.22));
+}
+
+.ribbon-rack-row {
+  position: relative;
+  display: inline-flex;
+  align-items: stretch;
+  gap: 0;
+  /* Thin crimson felt backing lip top/bottom mimicking real Thai mounted ribbon racks */
+  box-shadow:
+    0 -1.5px 0 0 #7f1d1d,
+    0 1.5px 0 0 #7f1d1d,
+    0 2px 4px rgba(15, 23, 42, 0.28);
+  border-radius: 2px;
+}
+
+.rack-flush-slot {
+  position: relative;
+  width: 72px;
+  height: 27.5px; /* exact 220:84 aspect ratio */
+  flex-shrink: 0;
+  overflow: visible;
+  cursor: grab;
+  user-select: none;
+  transition: transform 0.12s ease, filter 0.12s ease;
+}
+
+@media (min-width: 480px) {
+  .rack-flush-slot {
+    width: 96px;
+    height: 36.65px;
+  }
+}
+
+@media (min-width: 768px) {
+  .rack-flush-slot {
+    width: 112px;
+    height: 42.76px;
+  }
+}
+
+.rack-flush-slot:active {
+  cursor: grabbing;
+}
+
+.rack-flush-slot:hover {
+  z-index: 20;
+  filter: brightness(1.04);
+}
+
+.rack-flush-slot.is-selected {
+  z-index: 30;
+  outline: 2.5px solid #f59e0b;
+  outline-offset: 1px;
+  border-radius: 2px;
+}
+
+/* Cylindrical cloth wrap highlight/shadow + subtle stitch seam between joined ribbons */
+.rack-flush-slot::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 10;
+  background: linear-gradient(
+    180deg,
+    rgba(255, 255, 255, 0.26) 0%,
+    rgba(255, 255, 255, 0.08) 18%,
+    rgba(0, 0, 0, 0) 48%,
+    rgba(0, 0, 0, 0.14) 84%,
+    rgba(0, 0, 0, 0.32) 100%
+  );
+}
+
+.rack-flush-slot + .rack-flush-slot::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  width: 1px;
+  background: rgba(15, 23, 42, 0.28);
+  z-index: 12;
+  pointer-events: none;
+}
+
+.rack-royal-emblem-img {
+  position: absolute;
+  left: 0;
+  top: -16.6667%;
+  width: 100%;
+  height: 133.3333%;
+  max-width: none !important;
+  pointer-events: none;
+  z-index: 15;
+}
+
 /* Print Stylesheet */
 .print-only,
 .print-batch-only {

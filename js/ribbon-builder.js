@@ -16,7 +16,7 @@
 
   var state = {
     rackIds: [],
-    colsPerRow: 3,       // 3 หรือ 4 ช่องต่อแถว
+    colsPerRow: 4,       // ค่าเริ่มต้น 4 ช่องต่อแถว (สามารถสลับเป็น 3 ช่องได้)
     topAlign: 'center',  // 'center' หรือ 'left'
     autoSort: true,      // จัดเรียงตามลำดับเกียรติ สลค. อัตโนมัติ
     bgMode: 'white',     // 'white' หรือ 'transparent'
@@ -27,6 +27,7 @@
     startDateStr: '',
     hasRjp: false,
     userCustomized: false,
+    selectedIndex: null,
     dragSource: null,    // { type: 'palette'|'rack', id, index }
     initializedFromForm: false,
   };
@@ -138,6 +139,9 @@
     state.rackIds = state.rackIds.filter(function (id) {
       return id !== itemId;
     });
+    if (state.selectedIndex !== null && state.selectedIndex >= state.rackIds.length) {
+      state.selectedIndex = state.rackIds.length > 0 ? state.rackIds.length - 1 : null;
+    }
     renderAll();
   }
 
@@ -154,6 +158,9 @@
     var tmp = state.rackIds[index];
     state.rackIds[index] = state.rackIds[target];
     state.rackIds[target] = tmp;
+    if (state.selectedIndex === index) {
+      state.selectedIndex = target;
+    }
     renderAll();
   }
 
@@ -170,6 +177,7 @@
     }
     var moved = state.rackIds.splice(fromIndex, 1)[0];
     state.rackIds.splice(toIndex, 0, moved);
+    state.selectedIndex = toIndex;
     renderAll();
   }
 
@@ -192,9 +200,10 @@
         ((br.sampleYear === 2500 && state.birthYearBE <= 2500) ||
           (br.sampleYear > 2500 && state.birthYearBE <= br.sampleYear && state.birthYearBE >= (br.startMedalYear === 2503 ? 2501 : br.startMedalYear - 5)));
 
-      var rowRec = sim.eligibleCommemorativeCount <= 6
-        ? '2 แถว (3 ช่อง/แถว)'
-        : (sim.eligibleCommemorativeCount <= 9 ? '3 แถว (3 ช่อง/แถว)' : '3 แถว (4 ช่อง/แถว) หรือชุดกระชับ 6/9 ชิ้น');
+      var rows4 = Math.ceil(sim.eligibleCommemorativeCount / 4);
+      var rowRec = sim.eligibleCommemorativeCount <= 8
+        ? rows4 + ' แถว (4 ช่อง/แถว)'
+        : rows4 + ' แถว (4 ช่อง/แถว) หรือชุดกระชับ 8 / 12 ชิ้น';
 
       return (
         '<tr class="border-b border-ivory-200 hover:bg-ivory-50/80 transition ' + (isMatched ? 'bg-gold-50/60' : '') + '">' +
@@ -335,12 +344,18 @@
       }
     }
 
+    var elSelectedBar = document.getElementById('rb-selected-bar');
+
     if (state.rackIds.length === 0) {
       elStage.innerHTML =
         '<div class="py-10 text-center text-slate-400 space-y-2">' +
         '<div class="w-12 h-12 rounded-2xl bg-white border border-ivory-300 text-slate-300 inline-flex items-center justify-center text-xl"><i class="fa-solid fa-layer-group"></i></div>' +
         '<div class="text-xs sm:text-sm font-semibold text-slate-500">ลากแพรแถบมาวางที่นี่ เพื่อประกอบแผงแพรแถบย่อของท่าน</div>' +
         '</div>';
+      if (elSelectedBar) {
+        elSelectedBar.className = 'hidden';
+        elSelectedBar.innerHTML = '';
+      }
       if (elSummary) elSummary.innerHTML = '';
       return;
     }
@@ -349,53 +364,74 @@
     var globalIndex = 0;
     var rowsHTML = rowList
       .map(function (rowIds, rIdx) {
-        var justifyCls = state.topAlign === 'left' ? 'justify-start' : 'justify-center';
         var slotsHTML = rowIds
           .map(function (itemId) {
             var item = COMM.getCatalogItemById(itemId);
             var idx = globalIndex++;
+            var isSel = state.selectedIndex === idx;
             return (
-              '<div class="rack-slot group relative flex flex-col items-center cursor-grab active:cursor-grabbing select-none p-1 rounded-lg hover:bg-navy-50/70 transition" ' +
-              'draggable="true" data-rack-index="' + idx + '" data-item-id="' + escapeHTML(itemId) + '" title="ลากเพื่อสลับตำแหน่ง หรือคลิกปุ่มควบคุม">' +
-              '<span class="absolute -top-2 -left-1.5 z-10 w-4 h-4 rounded-full bg-navy-800 text-white text-[9px] font-bold flex items-center justify-center opacity-0 group-hover:opacity-100 transition">' + (idx + 1) + '</span>' +
-              '<button type="button" data-remove-id="' + escapeHTML(itemId) + '" class="absolute -top-2 -right-1.5 z-10 w-5 h-5 rounded-full bg-rose-600 hover:bg-rose-700 text-white text-[10px] font-bold flex items-center justify-center shadow-sm opacity-90 sm:opacity-0 sm:group-hover:opacity-100 transition cursor-pointer" title="นำออก">✕</button>' +
-              COMM.renderRackItemVisualHTML(itemId, 'md') +
-              '<div class="mt-1 flex items-center gap-1 opacity-100 sm:opacity-0 sm:group-hover:opacity-100 transition">' +
-              '<button type="button" data-move-index="' + idx + '" data-move-delta="-1" class="px-1.5 py-0.5 rounded bg-white border border-slate-200 text-[9px] text-slate-600 hover:bg-slate-100 cursor-pointer" title="เลื่อนซ้าย">◀</button>' +
-              '<span class="text-[9px] font-bold text-navy-800 max-w-[68px] truncate">' + escapeHTML(item ? item.code : itemId) + '</span>' +
-              '<button type="button" data-move-index="' + idx + '" data-move-delta="1" class="px-1.5 py-0.5 rounded bg-white border border-slate-200 text-[9px] text-slate-600 hover:bg-slate-100 cursor-pointer" title="เลื่อนขวา">▶</button>' +
-              '</div>' +
+              '<div class="rack-slot rack-flush-slot' + (isSel ? ' is-selected' : '') + '" ' +
+              'draggable="true" data-rack-index="' + idx + '" data-item-id="' + escapeHTML(itemId) + '" title="คลิกเพื่อแก้ไข/นำออก หรือลากสลับตำแหน่ง: ' + escapeHTML(item ? item.shortName : itemId) + '">' +
+              COMM.renderRackItemVisualHTML(itemId, 'md', true) +
               '</div>'
             );
           })
           .join('');
-        return '<div class="flex items-center ' + justifyCls + ' gap-1.5 sm:gap-2" data-row-num="' + (rIdx + 1) + '">' + slotsHTML + '</div>';
+        return '<div class="ribbon-rack-row" data-row-num="' + (rIdx + 1) + '">' + slotsHTML + '</div>';
       })
       .join('');
 
+    var alignCls = state.topAlign === 'left' ? 'items-start' : 'items-center';
     elStage.className =
-      'rounded-2xl border-2 border-dashed border-ivory-300 p-4 sm:p-6 min-h-[160px] flex flex-col justify-center gap-2 transition ' +
+      'rounded-2xl border-2 border-dashed border-ivory-300 px-3 py-7 sm:px-6 sm:py-8 min-h-[160px] flex flex-col justify-center items-center transition overflow-x-auto ' +
       (state.bgMode === 'white' ? 'bg-white' : 'bg-[repeating-conic-gradient(#f1f5f9_0%_25%,#ffffff_0%_50%)] bg-[length:16px_16px]');
-    elStage.innerHTML = rowsHTML;
+    elStage.innerHTML = '<div class="ribbon-rack-mounted ' + alignCls + '">' + rowsHTML + '</div>';
 
-    // Bind slot controls (remove, move left/right, drag reorder)
-    elStage.querySelectorAll('[data-remove-id]').forEach(function (btn) {
-      btn.addEventListener('click', function (e) {
-        e.stopPropagation();
-        removeItemFromRack(btn.getAttribute('data-remove-id'));
-      });
-    });
+    // Selected slot action bar (keeps rack flush without overlaying buttons on ribbons)
+    if (elSelectedBar) {
+      if (state.selectedIndex !== null && state.selectedIndex >= 0 && state.selectedIndex < state.rackIds.length) {
+        var selId = state.rackIds[state.selectedIndex];
+        var selItem = COMM.getCatalogItemById(selId);
+        elSelectedBar.className =
+          'rounded-xl bg-navy-900 text-white px-3.5 py-2.5 text-xs flex flex-wrap items-center justify-between gap-2 shadow-sm animate-fade-up';
+        elSelectedBar.innerHTML =
+          '<div class="flex items-center gap-2 min-w-0">' +
+          '<span class="px-2 py-0.5 rounded-full bg-gold-500 text-navy-950 font-extrabold text-[10px] shrink-0">ช่องที่ ' + (state.selectedIndex + 1) + '</span>' +
+          '<span class="font-bold truncate">' + escapeHTML(selItem ? selItem.shortName : selId) + '</span>' +
+          '</div>' +
+          '<div class="flex items-center gap-1.5 shrink-0">' +
+          '<button type="button" id="btn-sel-left" ' + (state.selectedIndex === 0 ? 'disabled' : '') + ' class="px-2.5 py-1 rounded-lg bg-white/15 hover:bg-white/25 disabled:opacity-40 font-bold cursor-pointer" title="เลื่อนซ้าย">◀ ซ้าย</button>' +
+          '<button type="button" id="btn-sel-right" ' + (state.selectedIndex === state.rackIds.length - 1 ? 'disabled' : '') + ' class="px-2.5 py-1 rounded-lg bg-white/15 hover:bg-white/25 disabled:opacity-40 font-bold cursor-pointer" title="เลื่อนขวา">ขวา ▶</button>' +
+          '<button type="button" id="btn-sel-remove" class="px-2.5 py-1 rounded-lg bg-rose-600 hover:bg-rose-700 font-bold cursor-pointer"><i class="fa-solid fa-trash-can mr-1"></i>นำออก</button>' +
+          '<button type="button" id="btn-sel-close" class="px-2 py-1 rounded-lg bg-white/10 hover:bg-white/20 text-slate-300 cursor-pointer" title="ปิด">✕</button>' +
+          '</div>';
 
-    elStage.querySelectorAll('[data-move-index]').forEach(function (btn) {
-      btn.addEventListener('click', function (e) {
-        e.stopPropagation();
-        var i = parseInt(btn.getAttribute('data-move-index'), 10);
-        var d = parseInt(btn.getAttribute('data-move-delta'), 10);
-        moveRackItem(i, d);
-      });
-    });
+        var bLeft = document.getElementById('btn-sel-left');
+        var bRight = document.getElementById('btn-sel-right');
+        var bRem = document.getElementById('btn-sel-remove');
+        var bClose = document.getElementById('btn-sel-close');
+        if (bLeft) bLeft.addEventListener('click', function () { moveRackItem(state.selectedIndex, -1); });
+        if (bRight) bRight.addEventListener('click', function () { moveRackItem(state.selectedIndex, 1); });
+        if (bRem) bRem.addEventListener('click', function () { removeItemFromRack(selId); });
+        if (bClose) {
+          bClose.addEventListener('click', function () {
+            state.selectedIndex = null;
+            renderRackPreview(evalRes);
+          });
+        }
+      } else {
+        elSelectedBar.className = 'hidden';
+        elSelectedBar.innerHTML = '';
+      }
+    }
 
+    // Bind slot click + drag reorder
     elStage.querySelectorAll('.rack-slot').forEach(function (slot) {
+      slot.addEventListener('click', function () {
+        var idx = parseInt(slot.getAttribute('data-rack-index'), 10);
+        state.selectedIndex = state.selectedIndex === idx ? null : idx;
+        renderRackPreview(evalRes);
+      });
       slot.addEventListener('dragstart', function (e) {
         var idx = parseInt(slot.getAttribute('data-rack-index'), 10);
         var id = slot.getAttribute('data-item-id');
@@ -412,15 +448,15 @@
       });
       slot.addEventListener('dragover', function (e) {
         e.preventDefault();
-        slot.classList.add('ring-2', 'ring-gold-400');
+        slot.classList.add('ring-2', 'ring-gold-400', 'z-30');
       });
       slot.addEventListener('dragleave', function () {
-        slot.classList.remove('ring-2', 'ring-gold-400');
+        slot.classList.remove('ring-2', 'ring-gold-400', 'z-30');
       });
       slot.addEventListener('drop', function (e) {
         e.preventDefault();
         e.stopPropagation();
-        slot.classList.remove('ring-2', 'ring-gold-400');
+        slot.classList.remove('ring-2', 'ring-gold-400', 'z-30');
         var targetIndex = parseInt(slot.getAttribute('data-rack-index'), 10);
         if (state.dragSource && state.dragSource.type === 'rack') {
           swapOrMoveRackItems(state.dragSource.index, targetIndex);
@@ -700,12 +736,12 @@
   function renderRackToCanvas(useVectorOnly, loadedImgMap) {
     var rows = splitIntoRows(state.rackIds, state.colsPerRow);
     var cols = state.colsPerRow === 4 ? 4 : 3;
-    var barW = 240;
-    var barH = 90;
-    var gapX = 6;
-    var gapY = 14;
+    var barW = 220;
+    var barH = 84;
+    var gapX = 0; // ต่อชิดสนิทแนวนอนแบบแผงติดจริง
+    var gapY = 2; // รอยต่อแนบสนิทระหว่างแถวบน-ล่าง
     var padX = 28;
-    var padY = 28;
+    var padY = 34;
 
     var maxRowCount = Math.min(cols, state.rackIds.length);
     var totalW = padX * 2 + maxRowCount * barW + (maxRowCount - 1) * gapX;
@@ -726,6 +762,10 @@
       var startX = state.topAlign === 'left' ? padX : (totalW - rowW) / 2;
       var y = padY + rIdx * (barH + gapY);
 
+      // ขอบผ้าสักหลาดรองหลังแถวแพรแถบ (เหมือนแผงจริง)
+      ctx.fillStyle = '#7f1d1d';
+      ctx.fillRect(startX - 2, y - 2, rowW + 4, barH + 4);
+
       rowIds.forEach(function (id, cIdx) {
         var item = COMM.getCatalogItemById(id);
         var x = startX + cIdx * (barW + gapX);
@@ -733,21 +773,33 @@
 
         if (img) {
           if (item.kind === 'royal' && item.cleanPhotoPath) {
-            // ขยายสัดส่วนให้แถบผ้ากว้างเต็ม barW และเข็มดารายื่นเหนือ/ใต้เล็กน้อยอย่างสมจริง
-            var scale = (barW * 0.98) / img.width;
-            var drawW = img.width * scale;
-            var drawH = img.height * scale;
-            ctx.drawImage(img, x + (barW - drawW) / 2, y + (barH - drawH) / 2, drawW, drawH);
+            // ขอบผ้าของภาพ clean (220x112) อยู่ที่ y=14..98 (สูง 84) จึงวาดยื่นบน-ล่าง 14/84 พอดีแถว
+            var extraY = barH * (14 / 84);
+            var drawH = barH * (112 / 84);
+            ctx.drawImage(img, x, y - extraY, barW, drawH);
           } else {
             ctx.drawImage(img, x, y, barW, barH);
-            ctx.strokeStyle = 'rgba(15,23,42,0.16)';
-            ctx.lineWidth = 1;
-            ctx.strokeRect(x, y, barW, barH);
           }
         } else if (item) {
           drawVectorBarOnCanvas(ctx, item, x, y, barW, barH);
         }
       });
+
+      // แสงเงาความนูนผ้าไหม 3 มิติต่อเนื่องทั้งแถว
+      var sheen = ctx.createLinearGradient(0, y, 0, y + barH);
+      sheen.addColorStop(0, 'rgba(255,255,255,0.22)');
+      sheen.addColorStop(0.18, 'rgba(255,255,255,0.06)');
+      sheen.addColorStop(0.5, 'rgba(0,0,0,0)');
+      sheen.addColorStop(0.85, 'rgba(0,0,0,0.14)');
+      sheen.addColorStop(1, 'rgba(0,0,0,0.30)');
+      ctx.fillStyle = sheen;
+      ctx.fillRect(startX, y, rowW, barH);
+
+      // เส้นตะเข็บแนบชิดระหว่างชิ้นในแถวเดียวกัน
+      ctx.fillStyle = 'rgba(15,23,42,0.28)';
+      for (var c = 1; c < rowIds.length; c++) {
+        ctx.fillRect(startX + c * barW, y, 1, barH);
+      }
     });
 
     return canvas;
@@ -829,8 +881,8 @@
     var elBgTransparent = document.getElementById('rb-bg-transparent');
     var elAutoSort = document.getElementById('rb-auto-sort');
     var elBtnSync = document.getElementById('btn-rb-sync-form');
-    var elBtnPreset6 = document.getElementById('btn-rb-preset-6');
-    var elBtnPreset9 = document.getElementById('btn-rb-preset-9');
+    var elBtnPreset8 = document.getElementById('btn-rb-preset-8');
+    var elBtnPreset12 = document.getElementById('btn-rb-preset-12');
     var elBtnAutoFill = document.getElementById('btn-rb-autofill');
     var elBtnClear = document.getElementById('btn-rb-clear');
     var elBtnDownload = document.getElementById('btn-download-rack-png');
@@ -948,27 +1000,29 @@
       });
     }
 
-    if (elBtnPreset6) {
-      elBtnPreset6.addEventListener('click', function () {
+    if (elBtnPreset8) {
+      elBtnPreset8.addEventListener('click', function () {
         var evalRes = getEligibilityResult();
-        state.colsPerRow = 3;
-        if (elCols3 && elCols4) setActivePair(elCols3, elCols4);
-        state.rackIds = COMM.buildCompactPopularRack(evalRes, 6);
+        state.colsPerRow = 4;
+        if (elCols3 && elCols4) setActivePair(elCols4, elCols3);
+        state.rackIds = COMM.buildCompactPopularRack(evalRes, 8);
         state.userCustomized = true;
+        state.selectedIndex = null;
         renderAll();
-        notify('จัดชุดกระชับ 2 แถว (6 ชิ้น) ตามธรรมเนียมข้าราชการหญิง/ชุดพอดีกระเป๋าแล้ว');
+        notify('จัดชุด 2 แถว × 4 ช่อง (8 ชิ้น) แบบติดชิดสมส่วนแล้ว');
       });
     }
 
-    if (elBtnPreset9) {
-      elBtnPreset9.addEventListener('click', function () {
+    if (elBtnPreset12) {
+      elBtnPreset12.addEventListener('click', function () {
         var evalRes = getEligibilityResult();
-        state.colsPerRow = 3;
-        if (elCols3 && elCols4) setActivePair(elCols3, elCols4);
-        state.rackIds = COMM.buildCompactPopularRack(evalRes, 9);
+        state.colsPerRow = 4;
+        if (elCols3 && elCols4) setActivePair(elCols4, elCols3);
+        state.rackIds = COMM.buildCompactPopularRack(evalRes, 12);
         state.userCustomized = true;
+        state.selectedIndex = null;
         renderAll();
-        notify('จัดชุดมาตรฐาน 3 แถว (9 ชิ้น) ตามธรรมเนียมข้าราชการนิยมแล้ว');
+        notify('จัดชุดมาตรฐาน 3 แถว × 4 ช่อง (12 ชิ้น) แบบติดชิดสมส่วนแล้ว');
       });
     }
 
@@ -977,6 +1031,7 @@
         var evalRes = getEligibilityResult();
         state.rackIds = evalRes.recommendedIds.slice();
         state.userCustomized = false;
+        state.selectedIndex = null;
         if (state.rackIds.length === 0) {
           notify('กรุณากรอกปีเกิด (พ.ศ.) หรือเลือกชั้นตราเดิมก่อนจัดชุดอัตโนมัติ');
         } else {
@@ -990,6 +1045,7 @@
       elBtnClear.addEventListener('click', function () {
         state.userCustomized = true;
         state.rackIds = [];
+        state.selectedIndex = null;
         renderAll();
         notify('ล้างแผงแพรแถบแล้ว');
       });

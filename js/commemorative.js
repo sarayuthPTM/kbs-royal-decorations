@@ -661,37 +661,100 @@
   /**
    * สร้าง SVG แพรแถบเหรียญจักรพรรดิมาลา (ร.จ.พ.): พื้นแดง ขอบเหลืองกับเขียว + เข็มวชิราวุธ
    */
-  function renderRjpRibbonSVG(width, height) {
+  function renderRjpRibbonSVG(width, height, isFlush) {
     var w = width || 116;
     var h = height || 44;
+    var sizeAttrs = isFlush ? 'class="w-full h-full block" preserveAspectRatio="none"' : 'width="' + w + '" height="' + h + '"';
     return (
-      '<svg xmlns="http://www.w3.org/2000/svg" width="' + w + '" height="' + h + '" viewBox="0 0 160 60" role="img" aria-label="แพรแถบ เหรียญจักรพรรดิมาลา ร.จ.พ.">' +
+      '<svg xmlns="http://www.w3.org/2000/svg" ' + sizeAttrs + ' viewBox="0 0 220 84" role="img" aria-label="แพรแถบ เหรียญจักรพรรดิมาลา ร.จ.พ.">' +
       '<defs>' +
       '<pattern id="rjp_weave" width="4" height="4" patternUnits="userSpaceOnUse">' +
       '<line x1="0" y1="0" x2="4" y2="0" stroke="rgba(255,255,255,0.14)" stroke-width="1"/>' +
       '<line x1="0" y1="2" x2="4" y2="2" stroke="rgba(0,0,0,0.09)" stroke-width="1"/>' +
       '</pattern>' +
       '</defs>' +
-      '<rect x="0" y="0" width="160" height="60" fill="#B91C1C"/>' +
-      '<rect x="0" y="0" width="14" height="60" fill="#15803D"/>' +
-      '<rect x="14" y="0" width="9" height="60" fill="#FACC15"/>' +
-      '<rect x="137" y="0" width="9" height="60" fill="#FACC15"/>' +
-      '<rect x="146" y="0" width="14" height="60" fill="#15803D"/>' +
-      '<rect x="0" y="0" width="160" height="60" fill="url(#rjp_weave)"/>' +
-      '<g transform="translate(80,30)">' +
-      '<polygon points="0,-20 5,-8 14,-10 7,0 14,10 5,8 0,20 -5,8 -14,10 -7,0 -14,-10 -5,-8" fill="#FDE047" stroke="#92400E" stroke-width="1.3"/>' +
-      '<circle cx="0" cy="0" r="4.5" fill="#F59E0B" stroke="#78350F" stroke-width="1"/>' +
+      '<rect x="0" y="0" width="220" height="84" fill="#B91C1C"/>' +
+      '<rect x="0" y="0" width="19" height="84" fill="#15803D"/>' +
+      '<rect x="19" y="0" width="13" height="84" fill="#FACC15"/>' +
+      '<rect x="188" y="0" width="13" height="84" fill="#FACC15"/>' +
+      '<rect x="201" y="0" width="19" height="84" fill="#15803D"/>' +
+      '<rect x="0" y="0" width="220" height="84" fill="url(#rjp_weave)"/>' +
+      '<g transform="translate(110,42)">' +
+      '<polygon points="0,-24 6,-9 17,-12 8,0 17,12 6,9 0,24 -6,9 -17,12 -8,0 -17,-12 -6,-9" fill="#FDE047" stroke="#92400E" stroke-width="1.5"/>' +
+      '<circle cx="0" cy="0" r="5.5" fill="#F59E0B" stroke="#78350F" stroke-width="1.2"/>' +
       '</g>' +
       '</svg>'
     );
   }
 
   /**
-   * สร้าง HTML แสดงแพรแถบของรายการใดๆ ในคลัง (Royal / RJP / Commemorative)
+   * สร้าง SVG แพรแถบเครื่องราชฯ แบบไร้ขอบขนาดมาตรฐาน 220x84 สำหรับชั้นที่ไม่มีภาพถ่าย (เช่น บ.ม., ป.ช.–ม.ป.ช.)
    */
-  function renderRackItemVisualHTML(itemId, size) {
+  function renderRoyalFlushVectorSVG(dec) {
+    var stripes = '';
+    if (dec.code === 'ม.ป.ช.') {
+      stripes =
+        '<rect x="0" y="0" width="220" height="84" fill="#B91C1C"/>' +
+        '<rect x="11" y="0" width="16" height="84" fill="#15803D"/><rect x="193" y="0" width="16" height="84" fill="#15803D"/>' +
+        '<rect x="27" y="0" width="6" height="84" fill="#F8FAFC"/><rect x="47" y="0" width="6" height="84" fill="#F8FAFC"/>' +
+        '<rect x="167" y="0" width="6" height="84" fill="#F8FAFC"/><rect x="187" y="0" width="6" height="84" fill="#F8FAFC"/>' +
+        '<rect x="33" y="0" width="14" height="84" fill="#1D4ED8"/><rect x="173" y="0" width="14" height="84" fill="#1D4ED8"/>';
+    } else if (dec.code === 'ม.ว.ม.') {
+      stripes =
+        '<rect x="0" y="0" width="220" height="84" fill="#1E3A8A"/>' +
+        '<rect x="16" y="0" width="7" height="84" fill="#F8FAFC"/><rect x="43" y="0" width="7" height="84" fill="#F8FAFC"/>' +
+        '<rect x="170" y="0" width="7" height="84" fill="#F8FAFC"/><rect x="197" y="0" width="7" height="84" fill="#F8FAFC"/>' +
+        '<rect x="23" y="0" width="20" height="84" fill="#DC2626"/><rect x="177" y="0" width="20" height="84" fill="#DC2626"/>';
+    } else if (dec.family === 'crown') {
+      stripes =
+        '<rect x="0" y="0" width="220" height="84" fill="#1D3A8A"/>' +
+        '<rect x="0" y="0" width="20" height="84" fill="#15803D"/><rect x="200" y="0" width="20" height="84" fill="#15803D"/>' +
+        '<rect x="20" y="0" width="10" height="84" fill="#FACC15"/><rect x="190" y="0" width="10" height="84" fill="#FACC15"/>' +
+        '<rect x="30" y="0" width="16" height="84" fill="#DC2626"/><rect x="174" y="0" width="16" height="84" fill="#DC2626"/>';
+    } else {
+      stripes =
+        '<rect x="0" y="0" width="220" height="84" fill="#B91C1C"/>' +
+        '<rect x="0" y="0" width="18" height="84" fill="#15803D"/><rect x="202" y="0" width="18" height="84" fill="#15803D"/>' +
+        '<rect x="18" y="0" width="7" height="84" fill="#FACC15"/><rect x="39" y="0" width="7" height="84" fill="#FACC15"/>' +
+        '<rect x="174" y="0" width="7" height="84" fill="#FACC15"/><rect x="195" y="0" width="7" height="84" fill="#FACC15"/>' +
+        '<rect x="25" y="0" width="14" height="84" fill="#1D4ED8"/><rect x="181" y="0" width="14" height="84" fill="#1D4ED8"/>';
+    }
+    var emblem =
+      '<g transform="translate(110,42)">' +
+      '<circle cx="0" cy="0" r="19" fill="#FBBF24" stroke="#78350F" stroke-width="2"/>' +
+      '<circle cx="0" cy="0" r="11" fill="' + (dec.family === 'crown' ? '#1E3A8A' : '#991B1B') + '" stroke="#FEF08A" stroke-width="1.5"/>' +
+      '</g>';
+    return (
+      '<svg xmlns="http://www.w3.org/2000/svg" class="w-full h-full block" viewBox="0 0 220 84" role="img" aria-label="แพรแถบ ' +
+      dec.name +
+      '">' +
+      stripes +
+      emblem +
+      '</svg>'
+    );
+  }
+
+  /**
+   * สร้าง HTML แสดงแพรแถบของรายการใดๆ ในคลัง (isFlushRack = true จะต่อชิดขอบ 100% แบบแผงติดจริง)
+   */
+  function renderRackItemVisualHTML(itemId, size, isFlushRack) {
     var item = getCatalogItemById(itemId);
     if (!item) return '';
+
+    if (isFlushRack) {
+      if (item.kind === 'royal') {
+        if (item.cleanPhotoPath) {
+          return '<img src="' + item.cleanPhotoPath + '" alt="' + item.name + '" draggable="false" class="rack-royal-emblem-img">';
+        }
+        var dec = DATA.getDecorationByOrder(item.order);
+        return dec ? renderRoyalFlushVectorSVG(dec) : '';
+      }
+      if (item.kind === 'rjp') {
+        return renderRjpRibbonSVG(220, 84, true);
+      }
+      return '<img src="' + item.photoPath + '" alt="' + item.name + '" draggable="false" class="w-full h-full block object-fill">';
+    }
+
     var dims = {
       xs: { w: 72, h: 27 },
       sm: { w: 96, h: 36 },
@@ -701,12 +764,11 @@
     if (item.kind === 'royal') {
       if (item.cleanPhotoPath) {
         return (
-          '<span class="rack-bar-slot inline-flex items-center justify-center" style="width:' + dims.w + 'px;height:' + dims.h + 'px;">' +
-          '<img src="' + item.cleanPhotoPath + '" alt="' + item.name + '" draggable="false" class="max-w-full max-h-[135%] object-contain drop-shadow-sm">' +
+          '<span class="rack-bar-slot inline-flex items-center justify-center relative" style="width:' + dims.w + 'px;height:' + dims.h + 'px;">' +
+          '<img src="' + item.cleanPhotoPath + '" alt="' + item.name + '" draggable="false" class="rack-royal-emblem-img">' +
           '</span>'
         );
       }
-      // SVG ตรงสัดส่วนแพรแถบสำหรับชั้นที่ไม่มีภาพถ่าย (เช่น ร.ง.ม.–บ.ช., ป.ช.–ม.ป.ช.)
       return (
         '<span class="rack-bar-slot inline-flex items-center justify-center" style="width:' + dims.w + 'px;height:' + dims.h + 'px;">' +
         DATA.renderRibbonSVG(item.code, size === 'xs' ? 'xs' : 'sm', true) +
@@ -717,14 +779,14 @@
     if (item.kind === 'rjp') {
       return (
         '<span class="rack-bar-slot inline-flex items-center justify-center rounded-[2px] overflow-hidden shadow-sm border border-slate-300" style="width:' + dims.w + 'px;height:' + dims.h + 'px;">' +
-        renderRjpRibbonSVG(dims.w, dims.h) +
+        renderRjpRibbonSVG(dims.w, dims.h, false) +
         '</span>'
       );
     }
 
     return (
       '<span class="rack-bar-slot inline-flex items-center justify-center rounded-[2px] overflow-hidden shadow-sm border border-slate-200 bg-white" style="width:' + dims.w + 'px;height:' + dims.h + 'px;">' +
-      '<img src="' + item.photoPath + '" alt="' + item.name + '" draggable="false" class="w-full h-full object-cover">' +
+      '<img src="' + item.photoPath + '" alt="' + item.name + '" draggable="false" class="w-full h-full object-fill">' +
       '</span>'
     );
   }
