@@ -510,34 +510,36 @@
           sub: evalRes.currentDec.name,
         });
       }
-      // 2. ร.จ.พ.
-      cardsData.push({
-        id: 'rjp',
-        badgeText: state.hasRjp ? 'ได้รับ ร.จ.พ. แล้ว' : (evalRes.eligibleForRjpByYears ? 'ครบ 25 ปี (รอติ๊กรับ)' : 'บำเหน็จ 25 ปี'),
-        badgeCls: state.hasRjp ? 'bg-emerald-100 text-emerald-800' : (evalRes.eligibleForRjpByYears ? 'bg-amber-100 text-amber-800' : 'bg-slate-100 text-slate-600'),
-        sub: COMM.RJP_MEDAL.ruleNote,
-      });
-      // 3. เหรียญที่ระลึกทั้งหมด (เน้นรายการที่มีสิทธิขึ้นก่อนหรือแสดงครบพร้อมสถานะ)
-      evalRes.commemorativeResults.forEach(function (cr) {
-        var bText = 'รอระบุปีเกิด';
-        var bCls = 'bg-slate-100 text-slate-600';
-        if (cr.status === 'eligible') {
-          bText = 'มีสิทธิประดับ';
-          bCls = 'bg-emerald-100 text-emerald-800';
-        } else if (cr.status === 'ineligible') {
-          bText = 'เกิดไม่ทัน';
-          bCls = 'bg-rose-50 text-rose-700';
-        } else if (cr.status === 'special') {
-          bText = 'พระราชทานเฉพาะ';
-          bCls = 'bg-amber-100 text-amber-800';
-        }
+      // 2. ร.จ.พ. แสดงเฉพาะเมื่อผู้ใช้งานติ๊ก "ได้รับพระราชทาน ร.จ.พ. แล้ว" เท่านั้น
+      if (state.hasRjp) {
         cardsData.push({
-          id: cr.medal.id,
-          badgeText: bText,
-          badgeCls: bCls,
-          sub: cr.medal.name,
+          id: 'rjp',
+          badgeText: 'ได้รับ ร.จ.พ. แล้ว',
+          badgeCls: 'bg-emerald-100 text-emerald-800',
+          sub: COMM.RJP_MEDAL.ruleNote,
         });
-      });
+      }
+      // 3. เฉพาะเหรียญที่ระลึกที่มีสิทธิประดับจริงตามปีเกิด (ไม่แสดงรายการที่เกิดไม่ทันหรือ 2493)
+      evalRes.commemorativeResults
+        .filter(function (cr) { return cr.eligible; })
+        .forEach(function (cr) {
+          cardsData.push({
+            id: cr.medal.id,
+            badgeText: 'มีสิทธิประดับ',
+            badgeCls: 'bg-emerald-100 text-emerald-800',
+            sub: cr.medal.name,
+          });
+        });
+
+      if (cardsData.length === 0) {
+        elGrid.innerHTML =
+          '<div class="col-span-2 sm:col-span-3 lg:col-span-2 py-8 px-4 text-center rounded-2xl border border-dashed border-ivory-300 bg-ivory-50/70 text-slate-500 space-y-1.5">' +
+          '<div class="text-lg text-navy-700"><i class="fa-solid fa-calendar-check"></i></div>' +
+          '<div class="text-xs font-bold text-navy-900">กรุณากรอกปี พ.ศ. เกิด หรือเลือกชั้นตราเดิม</div>' +
+          '<div class="text-[11px] text-slate-500">ระบบจะคัดกรองเฉพาะแพรแถบที่ท่านมีสิทธิประดับได้จริงมาแสดงที่นี่</div>' +
+          '</div>';
+        return;
+      }
     } else if (state.paletteTab === 'royal') {
       // เรียงจากสูงสุด ม.ป.ช. -> ร.ง.ม.
       DATA.DECORATIONS.slice()
@@ -552,13 +554,7 @@
           });
         });
     } else {
-      // ร.จ.พ. + เหรียญที่ระลึก 24 วาระ
-      cardsData.push({
-        id: 'rjp',
-        badgeText: 'บำเหน็จ 25 ปี',
-        badgeCls: 'bg-amber-100 text-amber-800',
-        sub: COMM.RJP_MEDAL.name,
-      });
+      // เหรียญที่ระลึก 24 วาระ (ตัด ร.จ.พ. ออก เหมือนแท็บตามสิทธิ)
       COMM.COMMEMORATIVE_MEDALS.forEach(function (m) {
         cardsData.push({
           id: m.id,
@@ -717,8 +713,8 @@
     ctx.lineWidth = 1.5;
     ctx.strokeRect(x, y, w, h);
 
-    // วาดเข็ม/ดาราจำลองตรงกลางสำหรับ ร.จ.พ. หรือชั้นเครื่องราชฯ ที่ใช้วาดเวกเตอร์
-    if (item.kind === 'rjp' || item.kind === 'royal') {
+    // วาดเข็ม/ดาราจำลองตรงกลางเฉพาะชั้นเครื่องราชฯ ที่ใช้วาดเวกเตอร์ (ร.จ.พ. เป็นแถบผ้าล้วน)
+    if (item.kind === 'royal') {
       var cx = x + w / 2;
       var cy = y + h / 2;
       var rad = h * 0.24;
@@ -910,8 +906,13 @@
         var val = parseInt(elBirthYear.value, 10);
         state.birthYearBE = !isNaN(val) && val >= 2460 && val <= 2567 ? val : null;
         state.birthDateStr = '';
-        if (!state.userCustomized && state.birthYearBE) {
+        if (state.birthYearBE && (!state.userCustomized || state.rackIds.length === 0)) {
           state.rackIds = getEligibilityResult().recommendedIds.slice();
+          state.userCustomized = false;
+          state.selectedIndex = null;
+        } else if (!state.birthYearBE && !state.userCustomized) {
+          state.rackIds = getEligibilityResult().recommendedIds.slice();
+          state.selectedIndex = null;
         }
         renderAll();
       });
@@ -920,10 +921,13 @@
     if (elHasRjp) {
       elHasRjp.addEventListener('change', function () {
         state.hasRjp = elHasRjp.checked;
+        var prevCustom = state.userCustomized;
         if (state.hasRjp && state.rackIds.indexOf('rjp') === -1) {
           addItemToRack('rjp');
+          state.userCustomized = prevCustom;
         } else if (!state.hasRjp && state.rackIds.indexOf('rjp') !== -1) {
           removeItemFromRack('rjp');
+          state.userCustomized = prevCustom;
         } else {
           renderAll();
         }

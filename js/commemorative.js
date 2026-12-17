@@ -22,6 +22,8 @@
     sortGroup: 2, // 1 = เครื่องราชฯ ช้างเผือก/มงกุฎไทย, 2 = ร.จ.พ., 3 = เหรียญที่ระลึก
     sortOrder: 1,
     minServiceYears: 25,
+    photoPath: 'images/ribbons/rjp.png',
+    cleanPhotoPath: 'images/ribbons-clean/rjp.png',
     ruleNote: 'เหรียญบำเหน็จความชอบสำหรับข้าราชการพลเรือนที่รับราชการเรียบร้อยมาไม่น้อยกว่า 25 ปีบริบูรณ์ ต้องได้รับพระราชทานและประกาศในราชกิจจานุเบกษาแล้วจึงประดับได้',
   };
 
@@ -463,8 +465,8 @@
         shortName: RJP_MEDAL.shortName,
         sortGroup: 2,
         sortOrder: 1,
-        photoPath: null,
-        cleanPhotoPath: null,
+        photoPath: RJP_MEDAL.photoPath,
+        cleanPhotoPath: RJP_MEDAL.cleanPhotoPath,
         ruleNote: RJP_MEDAL.ruleNote,
       };
     }
@@ -659,7 +661,7 @@
   }
 
   /**
-   * สร้าง SVG แพรแถบเหรียญจักรพรรดิมาลา (ร.จ.พ.): พื้นแดง ขอบเหลืองกับเขียว + เข็มวชิราวุธ
+   * สร้าง SVG แพรแถบเหรียญจักรพรรดิมาลา (ร.จ.พ.): แถบผ้าพื้นแดง ขอบเหลือง-เขียว (ไม่มีเข็มกลาง)
    */
   function renderRjpRibbonSVG(width, height, isFlush) {
     var w = width || 116;
@@ -674,15 +676,11 @@
       '</pattern>' +
       '</defs>' +
       '<rect x="0" y="0" width="220" height="84" fill="#B91C1C"/>' +
-      '<rect x="0" y="0" width="19" height="84" fill="#15803D"/>' +
-      '<rect x="19" y="0" width="13" height="84" fill="#FACC15"/>' +
-      '<rect x="188" y="0" width="13" height="84" fill="#FACC15"/>' +
-      '<rect x="201" y="0" width="19" height="84" fill="#15803D"/>' +
+      '<rect x="0" y="0" width="22" height="84" fill="#15803D"/>' +
+      '<rect x="22" y="0" width="16" height="84" fill="#FACC15"/>' +
+      '<rect x="182" y="0" width="16" height="84" fill="#FACC15"/>' +
+      '<rect x="198" y="0" width="22" height="84" fill="#15803D"/>' +
       '<rect x="0" y="0" width="220" height="84" fill="url(#rjp_weave)"/>' +
-      '<g transform="translate(110,42)">' +
-      '<polygon points="0,-24 6,-9 17,-12 8,0 17,12 6,9 0,24 -6,9 -17,12 -8,0 -17,-12 -6,-9" fill="#FDE047" stroke="#92400E" stroke-width="1.5"/>' +
-      '<circle cx="0" cy="0" r="5.5" fill="#F59E0B" stroke="#78350F" stroke-width="1.2"/>' +
-      '</g>' +
       '</svg>'
     );
   }
@@ -734,7 +732,7 @@
     );
   }
 
-  var ASSET_CACHE_VER = '?v=20261216d';
+  var ASSET_CACHE_VER = '?v=20261217a';
   function imgSrc(path) {
     return path ? path + ASSET_CACHE_VER : '';
   }
@@ -755,6 +753,9 @@
         return dec ? renderRoyalFlushVectorSVG(dec) : '';
       }
       if (item.kind === 'rjp') {
+        if (item.cleanPhotoPath) {
+          return '<img src="' + imgSrc(item.cleanPhotoPath) + '" alt="' + item.name + '" draggable="false" class="w-full h-full block object-fill">';
+        }
         return renderRjpRibbonSVG(220, 84, true);
       }
       return '<img src="' + imgSrc(item.photoPath) + '" alt="' + item.name + '" draggable="false" class="w-full h-full block object-fill">';
@@ -782,6 +783,13 @@
     }
 
     if (item.kind === 'rjp') {
+      if (item.cleanPhotoPath) {
+        return (
+          '<span class="rack-bar-slot inline-flex items-center justify-center rounded-[2px] overflow-hidden shadow-sm border border-slate-300 bg-white" style="width:' + dims.w + 'px;height:' + dims.h + 'px;">' +
+          '<img src="' + imgSrc(item.cleanPhotoPath) + '" alt="' + item.name + '" draggable="false" class="w-full h-full object-fill">' +
+          '</span>'
+        );
+      }
       return (
         '<span class="rack-bar-slot inline-flex items-center justify-center rounded-[2px] overflow-hidden shadow-sm border border-slate-300" style="width:' + dims.w + 'px;height:' + dims.h + 'px;">' +
         renderRjpRibbonSVG(dims.w, dims.h, false) +
