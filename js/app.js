@@ -63,6 +63,10 @@
     btnResetForm: document.getElementById('btn-reset-form'),
     btnOpenGalleryShortcut: document.getElementById('btn-open-gallery-shortcut'),
 
+    // Live Usage Stats Counters
+    statVisitorsCount: document.getElementById('stat-visitors-count'),
+    statChecksCount: document.getElementById('stat-checks-count'),
+
     // Top 4-Mode Navigation
     btnModeIndividual: document.getElementById('btn-mode-individual'),
     btnModeRibbons: document.getElementById('btn-mode-ribbons'),
@@ -1199,6 +1203,7 @@
             els.resultColumn.scrollIntoView({ behavior: 'smooth', block: 'start' });
           }
           if (valid) {
+            incrementEligibilityCheckStat();
             showToast('ประมวลผลและออกใบตรวจสอบสิทธิเรียบร้อยแล้ว');
           }
         } finally {
@@ -1260,6 +1265,104 @@
     });
   }
 
+  // =================== Live Usage Statistics (Global Counter API) ===================
+
+  var STATS_NAMESPACE = 'kbs-royal-decorations-krabi';
+  var STATS_API_BASE = 'https://abacus.jasoncameron.dev';
+
+  function formatStatNumber(val) {
+    var num = parseInt(val, 10);
+    if (isNaN(num) || num < 0) num = 0;
+    return num.toLocaleString('en-US');
+  }
+
+  function renderStatValue(el, val, animatePop) {
+    if (!el) return;
+    el.textContent = formatStatNumber(val);
+    if (animatePop) {
+      el.classList.remove('kbs-stat-pop');
+      void el.offsetWidth;
+      el.classList.add('kbs-stat-pop');
+    }
+  }
+
+  function getCachedStat(storageKey) {
+    try {
+      var raw = localStorage.getItem(storageKey);
+      var parsed = parseInt(raw, 10);
+      return isNaN(parsed) || parsed < 0 ? 0 : parsed;
+    } catch (e) {
+      return 0;
+    }
+  }
+
+  function setCachedStat(storageKey, val) {
+    try {
+      localStorage.setItem(storageKey, String(val));
+    } catch (e) {
+      // ignore storage quota errors
+    }
+  }
+
+  function fetchAbacusCounter(mode, key) {
+    return fetch(STATS_API_BASE + '/' + mode + '/' + STATS_NAMESPACE + '/' + key, {
+      method: 'GET',
+      cache: 'no-store',
+    }).then(function (res) {
+      if (res.status === 404 && mode === 'get') {
+        return { value: 0 };
+      }
+      if (!res.ok) {
+        throw new Error('HTTP ' + res.status);
+      }
+      return res.json();
+    });
+  }
+
+  function initLiveStats() {
+    if (typeof fetch !== 'function') return;
+
+    // 1. ผู้เข้าใช้งานทั้งหมด: นับทุกครั้งที่เปิดโหลดหน้าเว็บ
+    fetchAbacusCounter('hit', 'visitors')
+      .then(function (data) {
+        var val = data && typeof data.value === 'number' ? data.value : getCachedStat('kbs_stat_visitors') + 1;
+        setCachedStat('kbs_stat_visitors', val);
+        renderStatValue(els.statVisitorsCount, val, false);
+      })
+      .catch(function () {
+        var fallback = getCachedStat('kbs_stat_visitors') + 1;
+        setCachedStat('kbs_stat_visitors', fallback);
+        renderStatValue(els.statVisitorsCount, fallback, false);
+      });
+
+    // 2. ตรวจสอบสิทธิแล้ว: ดึงยอดล่าสุดมาแสดง (จะนับเพิ่มเมื่อกดตรวจสอบสิทธิรายบุคคล)
+    fetchAbacusCounter('get', 'eligibility-checks')
+      .then(function (data) {
+        var val = data && typeof data.value === 'number' ? data.value : getCachedStat('kbs_stat_checks');
+        setCachedStat('kbs_stat_checks', val);
+        renderStatValue(els.statChecksCount, val, false);
+      })
+      .catch(function () {
+        var fallback = getCachedStat('kbs_stat_checks');
+        renderStatValue(els.statChecksCount, fallback, false);
+      });
+  }
+
+  function incrementEligibilityCheckStat() {
+    if (typeof fetch !== 'function') return;
+    fetchAbacusCounter('hit', 'eligibility-checks')
+      .then(function (data) {
+        var val = data && typeof data.value === 'number' ? data.value : getCachedStat('kbs_stat_checks') + 1;
+        setCachedStat('kbs_stat_checks', val);
+        renderStatValue(els.statChecksCount, val, true);
+      })
+      .catch(function () {
+        var fallback = getCachedStat('kbs_stat_checks') + 1;
+        setCachedStat('kbs_stat_checks', fallback);
+        renderStatValue(els.statChecksCount, fallback, true);
+      });
+  }
+
   // =================== Bootstrap ===================
 
   function init() {
@@ -1270,6 +1373,7 @@
     initReturnToEProfileVisibility();
     switchResultSubTab('checks');
     runEvaluationAndRender();
+    initLiveStats();
   }
 
   if (document.readyState === 'loading') {
