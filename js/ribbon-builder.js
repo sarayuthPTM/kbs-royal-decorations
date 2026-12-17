@@ -277,6 +277,81 @@
     }
   }
 
+  function buildRackLegendRows(rowList) {
+    return (rowList || []).map(function (rIds, rIdx) {
+      var tokens = rIds.map(function (id) {
+        var it = COMM.getCatalogItemById(id);
+        return it ? it.code + ' (' + (it.yearBE ? 'พ.ศ. ' + it.yearBE : it.name) + ')' : id;
+      });
+      return {
+        label: 'แถวที่ ' + (rIdx + 1) + ':',
+        tokens: tokens,
+        text: tokens.join(' → '),
+      };
+    });
+  }
+
+  function layoutCanvasLegendLines(ctx, legendRows, maxContentW) {
+    var boldFont = '700 14.5px Sarabun, Prompt, "Noto Sans Thai", Tahoma, sans-serif';
+    var regularFont = '400 14.5px Sarabun, Prompt, "Noto Sans Thai", Tahoma, sans-serif';
+    var lines = [];
+
+    legendRows.forEach(function (row) {
+      ctx.font = boldFont;
+      var labelStr = row.label + ' ';
+      var labelW = ctx.measureText(labelStr).width;
+
+      ctx.font = regularFont;
+      var curLine = '';
+      var firstLine = true;
+      var availW = maxContentW - labelW;
+
+      row.tokens.forEach(function (tok, idx) {
+        var candidate = curLine ? curLine + ' → ' + tok : tok;
+        if (curLine && ctx.measureText(candidate).width > availW) {
+          lines.push({
+            label: firstLine ? labelStr : '',
+            labelW: labelW,
+            text: curLine + ' →',
+          });
+          firstLine = false;
+          curLine = tok;
+        } else {
+          curLine = idx === 0 ? tok : candidate;
+        }
+      });
+
+      if (curLine || firstLine) {
+        lines.push({
+          label: firstLine ? labelStr : '',
+          labelW: labelW,
+          text: curLine,
+        });
+      }
+    });
+
+    return {
+      boldFont: boldFont,
+      regularFont: regularFont,
+      lines: lines,
+    };
+  }
+
+  function drawRoundedRectPath(ctx, x, y, w, h, r) {
+    var rad = Math.min(r, w / 2, h / 2);
+    ctx.beginPath();
+    ctx.moveTo(x + rad, y);
+    ctx.lineTo(x + w - rad, y);
+    ctx.quadraticCurveTo(x + w, y, x + w, y + rad);
+    ctx.lineTo(x + w, y + h - rad);
+    ctx.quadraticCurveTo(x + w, y + h, x + w - rad, y + h);
+    ctx.lineTo(x + rad, y + h);
+    ctx.quadraticCurveTo(x, y + h, x, y + h - rad);
+    ctx.lineTo(x, y + rad);
+    ctx.quadraticCurveTo(x, y, x + rad, y);
+    ctx.closePath();
+  }
+
   function renderRackPreview(evalRes) {
     var elStage = document.getElementById('rb-rack-stage');
     var elStatus = document.getElementById('rb-order-status');
@@ -298,7 +373,7 @@
     var warnings = [];
     state.rackIds.forEach(function (id) {
       if (id === 'com_2493') {
-        warnings.push('พ.ศ. 2493 (บรมราชาภิเษก ร.๙) ประดับได้เฉพาะผู้ที่ได้รับพระราชทานโดยตรงเท่านั้น');
+        warnings.push('พ.ศ. 2493 (บรมราชาภิเษก ร.9) ประดับได้เฉพาะผู้ที่ได้รับพระราชทานโดยตรงเท่านั้น');
       } else if (id === 'com_2500' && evalRes.birthYearBE && evalRes.birthYearBE > 2500) {
         warnings.push('พ.ศ. 2500 (25 พุทธศตวรรษ) ต้องมีชีวิตอยู่ในวันที่ 13 พ.ค. 2500');
       } else if (id.indexOf('com_') === 0 && evalRes.birthYearBE) {
@@ -468,15 +543,9 @@
 
     // Summary list (left -> right per row)
     if (elSummary) {
-      elSummary.innerHTML = rowList
-        .map(function (rIds, rIdx) {
-          var names = rIds
-            .map(function (id) {
-              var it = COMM.getCatalogItemById(id);
-              return it ? it.code + ' (' + (it.yearBE ? 'พ.ศ. ' + it.yearBE : it.name) + ')' : id;
-            })
-            .join('  →  ');
-          return '<div><strong class="text-navy-900">แถวที่ ' + (rIdx + 1) + ':</strong> ' + escapeHTML(names) + '</div>';
+      elSummary.innerHTML = buildRackLegendRows(rowList)
+        .map(function (row) {
+          return '<div><strong class="text-navy-900">' + escapeHTML(row.label) + '</strong> ' + escapeHTML(row.text) + '</div>';
         })
         .join('');
     }
@@ -740,13 +809,27 @@
     var padY = 34;
 
     var maxRowCount = Math.min(cols, state.rackIds.length);
-    var totalW = padX * 2 + maxRowCount * barW + (maxRowCount - 1) * gapX;
-    var totalH = padY * 2 + rows.length * barH + (rows.length - 1) * gapY;
+    var rackW = maxRowCount * barW + (maxRowCount - 1) * gapX;
+    var totalW = Math.max(padX * 2 + rackW, 760);
+    var rackAreaOffsetX = (totalW - rackW) / 2;
+    var rackBottomY = padY + rows.length * barH + (rows.length - 1) * gapY;
 
     var canvas = document.createElement('canvas');
+    var ctx = canvas.getContext('2d');
+
+    var legendRows = buildRackLegendRows(rows);
+    var cardX = padX;
+    var cardW = totalW - padX * 2;
+    var cardPadX = 18;
+    var cardPadY = 14;
+    var lineHeight = 24;
+    var layout = layoutCanvasLegendLines(ctx, legendRows, cardW - cardPadX * 2);
+    var cardH = layout.lines.length > 0 ? cardPadY * 2 + layout.lines.length * lineHeight : 0;
+    var legendGapY = layout.lines.length > 0 ? 22 : 0;
+    var totalH = rackBottomY + legendGapY + cardH + padY;
+
     canvas.width = totalW;
     canvas.height = totalH;
-    var ctx = canvas.getContext('2d');
 
     if (state.bgMode === 'white') {
       ctx.fillStyle = '#FFFFFF';
@@ -755,7 +838,7 @@
 
     rows.forEach(function (rowIds, rIdx) {
       var rowW = rowIds.length * barW + (rowIds.length - 1) * gapX;
-      var startX = state.topAlign === 'left' ? padX : (totalW - rowW) / 2;
+      var startX = state.topAlign === 'left' ? rackAreaOffsetX : (totalW - rowW) / 2;
       var y = padY + rIdx * (barH + gapY);
 
       // ขอบผ้าสักหลาดรองหลังแถวแพรแถบ (เหมือนแผงจริง)
@@ -797,6 +880,31 @@
         ctx.fillRect(startX + c * barW, y, 1, barH);
       }
     });
+
+    // วาดกรอบสรุปรายชื่อแต่ละแถวด้านล่างภาพสำหรับส่งให้ร้านตัดเย็บ
+    if (layout.lines.length > 0) {
+      var cardY = rackBottomY + legendGapY;
+      drawRoundedRectPath(ctx, cardX, cardY, cardW, cardH, 10);
+      ctx.fillStyle = '#F8FAFC';
+      ctx.fill();
+      ctx.lineWidth = 1;
+      ctx.strokeStyle = '#CBD5E1';
+      ctx.stroke();
+
+      ctx.textBaseline = 'middle';
+      layout.lines.forEach(function (ln, lIdx) {
+        var textY = cardY + cardPadY + lIdx * lineHeight + lineHeight / 2;
+        var textX = cardX + cardPadX;
+        if (ln.label) {
+          ctx.font = layout.boldFont;
+          ctx.fillStyle = '#0F1D42';
+          ctx.fillText(ln.label, textX, textY);
+        }
+        ctx.font = layout.regularFont;
+        ctx.fillStyle = '#334155';
+        ctx.fillText(ln.text, textX + ln.labelW, textY);
+      });
+    }
 
     return canvas;
   }
@@ -1067,6 +1175,7 @@
 
   global.RD_RIBBON_BUILDER = {
     splitIntoRows: splitIntoRows,
+    buildRackLegendRows: buildRackLegendRows,
     syncFromMainForm: syncFromMainForm,
     initRibbonBuilderUI: initRibbonBuilderUI,
     getState: function () { return state; },
