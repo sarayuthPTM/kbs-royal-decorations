@@ -241,9 +241,11 @@
       var cutoff = ENGINE.getServiceCutoffDate(yr);
       els.helperCheckYear.textContent = 'ตัดยอดถึง ' + ENGINE.formatThaiDate(cutoff, false);
     }
+    if (window.RD_THAI_DP) window.RD_THAI_DP.syncAll();
   }
 
   function updateDateHelper(inputEl, helperEl, fallbackText) {
+    if (window.RD_THAI_DP) window.RD_THAI_DP.sync(inputEl);
     var dt = ENGINE.parseISODate(inputEl.value);
     if (dt) {
       helperEl.textContent = 'ตรงกับ ' + ENGINE.formatThaiDate(dt, false);
@@ -253,6 +255,7 @@
   }
 
   function updateBirthHelper() {
+    if (window.RD_THAI_DP) window.RD_THAI_DP.sync(els.birthDate);
     var bd = ENGINE.parseISODate(els.birthDate.value);
     if (bd) {
       var retireBE = ENGINE.calculateRetirementYearBE(bd);
@@ -318,11 +321,13 @@
     }
 
     if (errors.length > 0) {
+      if (window.RD_THAI_DP) window.RD_THAI_DP.syncAll();
       els.formErrorText.innerHTML = errors.map(escapeHTML).join('<br>');
       els.formErrorBanner.classList.remove('hidden');
       return false;
     }
 
+    if (window.RD_THAI_DP) window.RD_THAI_DP.syncAll();
     els.formErrorBanner.classList.add('hidden');
     return true;
   }
@@ -331,6 +336,7 @@
     [els.startDate, els.lastGrantDate, els.salary, els.salaryDate].forEach(function (el) {
       el.classList.remove('form-control-error');
     });
+    if (window.RD_THAI_DP) window.RD_THAI_DP.syncAll();
     els.formErrorBanner.classList.add('hidden');
   }
 

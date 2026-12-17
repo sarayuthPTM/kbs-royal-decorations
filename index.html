@@ -77,7 +77,7 @@
       },
     };
   </script>
-  <link rel="stylesheet" href="css/styles.css?v=20261217a">
+  <link rel="stylesheet" href="css/styles.css?v=20261217b">
 </head>
 <body class="min-h-screen flex flex-col antialiased">
 
@@ -283,14 +283,14 @@
                 <label for="input-start-date" class="block text-xs font-semibold text-slate-700 mb-1">
                   <span id="label-start-date">วันบรรจุรับราชการ</span> <span class="text-rose-500">*</span>
                 </label>
-                <input type="date" id="input-start-date" class="form-control w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm text-slate-800">
+                <input type="hidden" data-thai-date="1" id="input-start-date" class="form-control w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm text-slate-800">
                 <div id="helper-start-date" class="text-[11px] text-navy-600 font-medium mt-1 min-h-[16px]"></div>
               </div>
               <div>
                 <label for="input-position-date" class="block text-xs font-semibold text-slate-700 mb-1">
                   วันที่ได้วิทยฐานะ / ระดับนี้
                 </label>
-                <input type="date" id="input-position-date" class="form-control w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm text-slate-800">
+                <input type="hidden" data-thai-date="1" id="input-position-date" class="form-control w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm text-slate-800">
                 <div id="helper-position-date" class="text-[11px] text-slate-500 mt-1 min-h-[16px]"></div>
               </div>
             </div>
@@ -313,7 +313,7 @@
                   <label for="input-salary-date" class="block text-[11px] font-semibold text-slate-600 mb-1">
                     <span id="label-salary-date">วันที่เงินเดือนถึงขั้นต่ำ คศ. ๓</span>
                   </label>
-                  <input type="date" id="input-salary-date" class="form-control w-full rounded-xl border border-ivory-300 bg-white px-3 py-2 text-sm text-slate-800">
+                  <input type="hidden" data-thai-date="1" id="input-salary-date" class="form-control w-full rounded-xl border border-ivory-300 bg-white px-3 py-2 text-sm text-slate-800">
                   <div id="helper-salary-date" class="text-[11px] text-navy-700 mt-1 min-h-[14px]"></div>
                 </div>
               </div>
@@ -345,7 +345,7 @@
                 <label for="input-last-grant-date" class="block text-xs font-semibold text-slate-700 mb-1">
                   วันที่ได้รับชั้นตราเดิม
                 </label>
-                <input type="date" id="input-last-grant-date" class="form-control w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm text-slate-800 disabled:bg-slate-100 disabled:text-slate-400">
+                <input type="hidden" data-thai-date="1" id="input-last-grant-date" class="form-control w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm text-slate-800 disabled:bg-slate-100 disabled:text-slate-400">
                 <div id="helper-last-grant-date" class="text-[11px] text-slate-500 mt-1 min-h-[16px]">ปกติคือ 28 ก.ค. ของปี พ.ศ. ที่ได้รับ</div>
               </div>
               <div>
@@ -375,7 +375,7 @@
               <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
                   <label for="input-birth-date" class="block text-xs font-semibold text-slate-700 mb-1">วันเดือนปีเกิด</label>
-                  <input type="date" id="input-birth-date" class="form-control w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm text-slate-800">
+                  <input type="hidden" data-thai-date="1" id="input-birth-date" class="form-control w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm text-slate-800">
                   <div id="helper-retire-year" class="text-[11px] text-navy-700 font-medium mt-1 min-h-[14px]"></div>
                 </div>
                 <div>
@@ -1162,11 +1162,12 @@
   </div>
 
   <!-- Scripts -->
-  <script src="js/decorations.js?v=20261217a"></script>
-  <script src="js/rules-engine.js?v=20261217a"></script>
-  <script src="js/commemorative.js?v=20261217a"></script>
-  <script src="js/app.js?v=20261217a"></script>
-  <script src="js/batch-hr.js?v=20261217a"></script>
-  <script src="js/ribbon-builder.js?v=20261217a"></script>
+  <script src="js/decorations.js?v=20261217b"></script>
+  <script src="js/rules-engine.js?v=20261217b"></script>
+  <script src="js/commemorative.js?v=20261217b"></script>
+  <script src="js/thai-datepicker.js?v=20261217b"></script>
+  <script src="js/app.js?v=20261217b"></script>
+  <script src="js/batch-hr.js?v=20261217b"></script>
+  <script src="js/ribbon-builder.js?v=20261217b"></script>
 </body>
 </html>
