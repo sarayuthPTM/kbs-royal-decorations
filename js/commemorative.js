@@ -843,6 +843,18 @@
     return sortRackItemsByPrecedence(ids.concat(eligibleComms));
   }
 
+  /**
+   * จัดชุดแพรแถบอัตโนมัติให้ครบเต็มทุกแถว (ตัดเศษเกินที่ทำให้โด่อยู่แถวบนสุดออก เช่น 13 ชิ้น -> 12 ชิ้น)
+   */
+  function buildFullRowRack(evalRes, colsPerRow) {
+    var cols = colsPerRow === 4 ? 4 : 3;
+    var total = evalRes && evalRes.recommendedIds ? evalRes.recommendedIds.length : 0;
+    if (total === 0) return [];
+    if (total <= cols) return evalRes.recommendedIds.slice();
+    var fullCount = Math.floor(total / cols) * cols;
+    return buildCompactPopularRack(evalRes, fullCount);
+  }
+
   global.RD_COMMEMORATIVE = {
     RJP_MEDAL: RJP_MEDAL,
     COMMEMORATIVE_MEDALS: COMMEMORATIVE_MEDALS,
@@ -852,6 +864,7 @@
     validateRackOrder: validateRackOrder,
     evaluateWearableRibbons: evaluateWearableRibbons,
     buildCompactPopularRack: buildCompactPopularRack,
+    buildFullRowRack: buildFullRowRack,
     imgSrc: imgSrc,
     renderRjpRibbonSVG: renderRjpRibbonSVG,
     renderRackItemVisualHTML: renderRackItemVisualHTML,

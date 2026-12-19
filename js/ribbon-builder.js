@@ -16,7 +16,7 @@
 
   var state = {
     rackIds: [],
-    colsPerRow: 4,       // ค่าเริ่มต้น 4 ช่องต่อแถว (สามารถสลับเป็น 3 ช่องได้)
+    colsPerRow: 3,       // ค่าเริ่มต้น 3 ช่องต่อแถว (สามารถสลับเป็น 4 ช่องได้)
     topAlign: 'center',  // 'center' หรือ 'left'
     autoSort: true,      // จัดเรียงตามลำดับเกียรติ สลค. อัตโนมัติ
     bgMode: 'white',     // 'white' หรือ 'transparent'
@@ -93,7 +93,7 @@
 
     var evalRes = getEligibilityResult();
     if (applyRecommendedRack === true || (!state.userCustomized && applyRecommendedRack === 'auto')) {
-      state.rackIds = evalRes.recommendedIds.slice();
+      state.rackIds = COMM.buildFullRowRack(evalRes, state.colsPerRow);
       if (applyRecommendedRack === true) state.userCustomized = false;
     }
     state.initializedFromForm = true;
@@ -415,7 +415,21 @@
           '</ul>';
       } else {
         elStatus.className = 'rounded-xl px-3.5 py-2.5 text-xs bg-emerald-50 border border-emerald-200 text-emerald-900 font-medium';
-        elStatus.innerHTML = '<i class="fa-solid fa-circle-check mr-1.5 text-emerald-600"></i>' + escapeHTML(orderCheck.message);
+        var extraNote = '';
+        if (!state.userCustomized && evalRes.recommendedIds.length > state.rackIds.length && state.rackIds.length > 0) {
+          var fullRowCount = Math.floor(state.rackIds.length / (state.colsPerRow === 4 ? 4 : 3));
+          extraNote =
+            ' <span class="text-emerald-700 font-normal">(จัดครบเต็ม ' +
+            fullRowCount +
+            ' แถว × ' +
+            (state.colsPerRow === 4 ? 4 : 3) +
+            ' ชิ้น = ' +
+            state.rackIds.length +
+            ' จาก ' +
+            evalRes.recommendedIds.length +
+            ' รายการที่มีสิทธิ เพื่อไม่ให้เหลือเศษเกินแถวบน • เพิ่มรายการที่เหลือได้จากคลังด้านซ้าย)</span>';
+        }
+        elStatus.innerHTML = '<i class="fa-solid fa-circle-check mr-1.5 text-emerald-600"></i>' + escapeHTML(orderCheck.message) + extraNote;
       }
     }
 
@@ -987,7 +1001,8 @@
     var elBgTransparent = document.getElementById('rb-bg-transparent');
     var elAutoSort = document.getElementById('rb-auto-sort');
     var elBtnSync = document.getElementById('btn-rb-sync-form');
-    var elBtnPreset8 = document.getElementById('btn-rb-preset-8');
+    var elBtnPreset6 = document.getElementById('btn-rb-preset-6');
+    var elBtnPreset9 = document.getElementById('btn-rb-preset-9');
     var elBtnPreset12 = document.getElementById('btn-rb-preset-12');
     var elBtnAutoFill = document.getElementById('btn-rb-autofill');
     var elBtnClear = document.getElementById('btn-rb-clear');
@@ -1015,11 +1030,11 @@
         state.birthYearBE = !isNaN(val) && val >= 2460 && val <= 2567 ? val : null;
         state.birthDateStr = '';
         if (state.birthYearBE && (!state.userCustomized || state.rackIds.length === 0)) {
-          state.rackIds = getEligibilityResult().recommendedIds.slice();
+          state.rackIds = COMM.buildFullRowRack(getEligibilityResult(), state.colsPerRow);
           state.userCustomized = false;
           state.selectedIndex = null;
         } else if (!state.birthYearBE && !state.userCustomized) {
-          state.rackIds = getEligibilityResult().recommendedIds.slice();
+          state.rackIds = COMM.buildFullRowRack(getEligibilityResult(), state.colsPerRow);
           state.selectedIndex = null;
         }
         renderAll();
@@ -1054,11 +1069,17 @@
       elCols3.addEventListener('click', function () {
         state.colsPerRow = 3;
         setActivePair(elCols3, elCols4);
+        if (!state.userCustomized && state.rackIds.length > 0) {
+          state.rackIds = COMM.buildFullRowRack(getEligibilityResult(), 3);
+        }
         renderAll();
       });
       elCols4.addEventListener('click', function () {
         state.colsPerRow = 4;
         setActivePair(elCols4, elCols3);
+        if (!state.userCustomized && state.rackIds.length > 0) {
+          state.rackIds = COMM.buildFullRowRack(getEligibilityResult(), 4);
+        }
         renderAll();
       });
     }
@@ -1114,42 +1135,54 @@
       });
     }
 
-    if (elBtnPreset8) {
-      elBtnPreset8.addEventListener('click', function () {
+    if (elBtnPreset6) {
+      elBtnPreset6.addEventListener('click', function () {
         var evalRes = getEligibilityResult();
-        state.colsPerRow = 4;
-        if (elCols3 && elCols4) setActivePair(elCols4, elCols3);
-        state.rackIds = COMM.buildCompactPopularRack(evalRes, 8);
+        state.colsPerRow = 3;
+        if (elCols3 && elCols4) setActivePair(elCols3, elCols4);
+        state.rackIds = COMM.buildCompactPopularRack(evalRes, 6);
         state.userCustomized = true;
         state.selectedIndex = null;
         renderAll();
-        notify('จัดชุด 2 แถว × 4 ช่อง (8 ชิ้น) แบบติดชิดสมส่วนแล้ว');
+        notify('จัดชุดตัวอย่าง 2 แถว × 3 ช่อง (6 ชิ้น) ครบแถวพอดีแล้ว');
+      });
+    }
+
+    if (elBtnPreset9) {
+      elBtnPreset9.addEventListener('click', function () {
+        var evalRes = getEligibilityResult();
+        state.colsPerRow = 3;
+        if (elCols3 && elCols4) setActivePair(elCols3, elCols4);
+        state.rackIds = COMM.buildCompactPopularRack(evalRes, 9);
+        state.userCustomized = true;
+        state.selectedIndex = null;
+        renderAll();
+        notify('จัดชุดตัวอย่าง 3 แถว × 3 ช่อง (9 ชิ้น) ครบแถวพอดีแล้ว');
       });
     }
 
     if (elBtnPreset12) {
       elBtnPreset12.addEventListener('click', function () {
         var evalRes = getEligibilityResult();
-        state.colsPerRow = 4;
-        if (elCols3 && elCols4) setActivePair(elCols4, elCols3);
         state.rackIds = COMM.buildCompactPopularRack(evalRes, 12);
         state.userCustomized = true;
         state.selectedIndex = null;
         renderAll();
-        notify('จัดชุดมาตรฐาน 3 แถว × 4 ช่อง (12 ชิ้น) แบบติดชิดสมส่วนแล้ว');
+        var rows = state.colsPerRow === 4 ? '3 แถว × 4 ช่อง' : '4 แถว × 3 ช่อง';
+        notify('จัดชุดครบแถว ' + rows + ' (12 ชิ้น) เรียบร้อยแล้ว');
       });
     }
 
     if (elBtnAutoFill) {
       elBtnAutoFill.addEventListener('click', function () {
         var evalRes = getEligibilityResult();
-        state.rackIds = evalRes.recommendedIds.slice();
+        state.rackIds = COMM.buildFullRowRack(evalRes, state.colsPerRow);
         state.userCustomized = false;
         state.selectedIndex = null;
         if (state.rackIds.length === 0) {
           notify('กรุณากรอกปีเกิด (พ.ศ.) หรือเลือกชั้นตราเดิมก่อนจัดชุดอัตโนมัติ');
         } else {
-          notify('จัดชุดแพรแถบย่อครบทุกวาระที่เกิดทัน (' + state.rackIds.length + ' รายการ) เรียบร้อยแล้ว');
+          notify('จัดชุดครบแถวตามสิทธิ (' + state.rackIds.length + ' รายการ, แถวละ ' + state.colsPerRow + ' ชิ้น) เรียบร้อยแล้ว');
         }
         renderAll();
       });
