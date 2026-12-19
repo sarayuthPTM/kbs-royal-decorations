@@ -419,15 +419,15 @@
         if (!state.userCustomized && evalRes.recommendedIds.length > state.rackIds.length && state.rackIds.length > 0) {
           var fullRowCount = Math.floor(state.rackIds.length / (state.colsPerRow === 4 ? 4 : 3));
           extraNote =
-            ' <span class="text-emerald-700 font-normal">(จัดครบเต็ม ' +
+            ' <span class="text-emerald-700 font-normal">(จัดชุดเริ่มต้น ' +
             fullRowCount +
             ' แถว × ' +
             (state.colsPerRow === 4 ? 4 : 3) +
             ' ชิ้น = ' +
             state.rackIds.length +
-            ' จาก ' +
+            ' รายการ โดยเริ่มจากปีเกิด/ปีถัดไป • มีสิทธิทั้งหมด ' +
             evalRes.recommendedIds.length +
-            ' รายการที่มีสิทธิ เพื่อไม่ให้เหลือเศษเกินแถวบน • เพิ่มรายการที่เหลือได้จากคลังด้านซ้าย)</span>';
+            ' รายการ สามารถเพิ่มจากคลังซ้ายได้)</span>';
         }
         elStatus.innerHTML = '<i class="fa-solid fa-circle-check mr-1.5 text-emerald-600"></i>' + escapeHTML(orderCheck.message) + extraNote;
       }

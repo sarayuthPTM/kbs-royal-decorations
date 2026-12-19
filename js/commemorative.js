@@ -824,7 +824,7 @@
 
   /**
    * จัดชุดแพรแถบแบบกระชับสมส่วน (เช่น 6 ชิ้น = 2 แถว หรือ 9 ชิ้น = 3 แถว)
-   * โดยคงเครื่องราชฯ + ร.จ.พ. ไว้ครบ แล้วคัดเหรียญที่ระลึกที่เกิดทันจากวาระสำคัญ/ล่าสุดให้พอดีจำนวน
+   * โดยคงเครื่องราชฯ + ร.จ.พ. ไว้ครบ แล้วคัดเหรียญที่ระลึกเรียงจากปีเกิด (หรือปีถัดไปหากปีนั้นไม่มี) ตามจำนวนช่องที่พอดี
    */
   function buildCompactPopularRack(evalRes, targetCount) {
     var ids = [];
@@ -837,21 +837,22 @@
 
     var remainingSlots = Math.max(0, targetCount - ids.length);
     if (eligibleComms.length > remainingSlots) {
-      // เอาเหรียญวาระสำคัญล่าสุดตามจำนวนช่องที่เหลือ แล้วเรียงตามลำดับเกียรติ (เก่าไปใหม่)
-      eligibleComms = eligibleComms.slice(eligibleComms.length - remainingSlots);
+      // เริ่มจากเหรียญปีเกิดเป็นอันแรก (ถ้าปีเกิดไม่มี เหรียญแรกใน eligibleComms จะเป็นปีถัดไปโดยอัตโนมัติ)
+      eligibleComms = eligibleComms.slice(0, remainingSlots);
     }
     return sortRackItemsByPrecedence(ids.concat(eligibleComms));
   }
 
   /**
-   * จัดชุดแพรแถบอัตโนมัติให้ครบเต็มทุกแถว (ตัดเศษเกินที่ทำให้โด่อยู่แถวบนสุดออก เช่น 13 ชิ้น -> 12 ชิ้น)
+   * จัดชุดแพรแถบอัตโนมัติให้ครบเต็มทุกแถว (เริ่มต้นสูงสุด 3 แถว และไม่ให้เหลือเศษโด่แถวบน)
    */
-  function buildFullRowRack(evalRes, colsPerRow) {
+  function buildFullRowRack(evalRes, colsPerRow, maxRows) {
     var cols = colsPerRow === 4 ? 4 : 3;
+    var rowLimit = typeof maxRows === 'number' && maxRows > 0 ? maxRows : 3;
     var total = evalRes && evalRes.recommendedIds ? evalRes.recommendedIds.length : 0;
     if (total === 0) return [];
-    if (total <= cols) return evalRes.recommendedIds.slice();
-    var fullCount = Math.floor(total / cols) * cols;
+    var cappedTotal = Math.min(total, cols * rowLimit);
+    var fullCount = cappedTotal <= cols ? cappedTotal : Math.floor(cappedTotal / cols) * cols;
     return buildCompactPopularRack(evalRes, fullCount);
   }
 
